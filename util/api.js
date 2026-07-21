@@ -41,10 +41,16 @@ module.exports = {
       ? store.getBuildingFloors(id)
       : request('GET', '/api/buildings/' + id + '/floors');
   },
-  getPendingAlarms() {
+  getActiveAlarms() {
     return config.useMock
-      ? store.getPendingAlarms()
-      : request('GET', '/api/alarms?status=pending');
+      ? store.getActiveAlarms()
+      : request('GET', '/api/alarms?status=active');
+  },
+  getAlarmHistory(buildingId) {
+    const q = buildingId ? '?buildingId=' + buildingId : '';
+    return config.useMock
+      ? store.getAlarmHistory(buildingId)
+      : request('GET', '/api/alarms/history' + q);
   },
   getAlarmDetail(id) {
     return config.useMock ? store.getAlarmDetail(id) : request('GET', '/api/alarms/' + id);

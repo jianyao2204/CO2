@@ -50,8 +50,8 @@
       </view>
     </view>
 
-    <!-- Handle form (pending) -->
-    <view tt:if="{{isPending}}" class="card card-pad handle">
+    <!-- Handle form (active) -->
+    <view tt:if="{{isActive}}" class="card card-pad handle">
       <view class="section-title">Handle Alarm</view>
 
       <view class="field">
@@ -81,7 +81,26 @@
       </button>
     </view>
 
-    <!-- Handling record (handled) -->
+    <!-- Recovery record (auto-recovered) -->
+    <view tt:elif="{{isRecovered}}" class="card card-pad handle">
+      <view class="section-title recover-title">
+        <image class="ic-18" src="/image/check.svg" />
+        <text>Auto-recovered</text>
+      </view>
+      <view class="info">
+        <view class="info-row">
+          <text class="muted">Resolved at</text>
+          <text class="info-val">{{resolvedText}}</text>
+        </view>
+        <view class="note-block">
+          <text class="muted">How it resolved</text>
+          <text class="note-text">{{resolvedReason}}</text>
+        </view>
+      </view>
+      <view class="hint">No operator action was required — the reading fell back within limits on its own.</view>
+    </view>
+
+    <!-- Handling record (operator handled) -->
     <view tt:else class="card card-pad handle">
       <view class="section-title record-title">
         <image class="ic-18" src="/image/check.svg" />

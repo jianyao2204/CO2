@@ -20,9 +20,10 @@ const SEVERITY_META = {
 
 // AlarmStatus -> badge class + label
 const ALARM_STATUS_META = {
-  pending: { label: 'Pending', badge: 'badge-alarm' },
+  active: { label: 'Active', badge: 'badge-alarm' },
+  pending: { label: 'Active', badge: 'badge-alarm' }, // legacy alias
   handled: { label: 'Handled', badge: 'badge-normal' },
-  recovered: { label: 'Recovered', badge: 'badge-normal' },
+  recovered: { label: 'Recovered', badge: 'badge-info' },
 };
 
 const METRIC_LABEL = {

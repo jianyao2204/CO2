@@ -83,6 +83,25 @@
   gap: 12rpx;
 }
 
+/* Active / History filter */
+.filter {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 24rpx;
+  padding-left: 4rpx;
+}
+.filter-item {
+  font-size: 27rpx;
+  color: var(--muted);
+  padding: 6rpx 4rpx;
+  border-bottom: 4rpx solid transparent;
+}
+.filter-on {
+  color: var(--primary);
+  font-weight: 600;
+  border-bottom-color: var(--primary);
+}
+
 /* Alarm card */
 .pending-head {
   display: flex;

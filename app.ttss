@@ -94,6 +94,7 @@ page {
 .badge-warning { background: var(--warning-bg); color: var(--warning); }
 .badge-alarm { background: var(--alarm-bg); color: var(--alarm); }
 .badge-muted { background: #eef1f0; color: var(--muted); }
+.badge-info { background: #e5eef7; color: #3b74b8; }
 
 /* Solid alarm-count badge */
 .badge-solid {

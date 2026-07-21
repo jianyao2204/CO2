@@ -91,15 +91,15 @@
 
                 <view class="metrics">
                   <view class="metric">
-                    <text class="num metric-num {{sensor.valClass}}">{{sensor.temperature}}</text>
+                    <text class="num metric-num {{sensor.tempClass}}">{{sensor.temperature}}</text>
                     <text class="metric-label">Temp ℃</text>
                   </view>
                   <view class="metric">
-                    <text class="num metric-num {{sensor.valClass}}">{{sensor.humidity}}</text>
+                    <text class="num metric-num {{sensor.humClass}}">{{sensor.humidity}}</text>
                     <text class="metric-label">Humidity %</text>
                   </view>
                   <view class="metric">
-                    <text class="num metric-num {{sensor.valClass}}">{{sensor.co2}}</text>
+                    <text class="num metric-num {{sensor.co2Class}}">{{sensor.co2}}</text>
                     <text class="metric-label">CO₂ ppm</text>
                   </view>
                 </view>
@@ -111,11 +111,11 @@
 
                 <view tt:if="{{sensor.open}}" class="metrics metrics-extra">
                   <view class="metric">
-                    <text class="num metric-num {{sensor.valClass}}">{{sensor.pm25}}</text>
+                    <text class="num metric-num {{sensor.pm25Class}}">{{sensor.pm25}}</text>
                     <text class="metric-label">PM2.5 μg/m³</text>
                   </view>
                   <view class="metric">
-                    <text class="num metric-num {{sensor.valClass}}">{{sensor.tvoc}}</text>
+                    <text class="num metric-num {{sensor.tvocClass}}">{{sensor.tvoc}}</text>
                     <text class="metric-label">TVOC mg/m³</text>
                   </view>
                 </view>

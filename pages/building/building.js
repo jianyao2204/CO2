@@ -1,5 +1,12 @@
 const api = require('../../util/api.js');
 const { STATUS_META, formatTime } = require('../../util/meta.js');
+const T = require('../../util/thresholds.js');
+
+// Color class for a single metric value, graded against its own threshold.
+function valClassFor(metric, value) {
+  const st = T.metricStatus(metric, value);
+  return (STATUS_META[st] || STATUS_META.normal).val;
+}
 
 function decorateSensor(sn) {
   const meta = STATUS_META[sn.status] || STATUS_META.normal;
@@ -9,9 +16,13 @@ function decorateSensor(sn) {
     status: sn.status,
     abnormal: sn.status !== 'normal',
     alertIcon: sn.status === 'alarm' ? '/image/alert-red.svg' : '/image/alert-amber.svg',
-    valClass: meta.val,
     statusLabel: meta.label,
     statusBadge: meta.badge,
+    tempClass: valClassFor('temperature', sn.temperature),
+    humClass: valClassFor('humidity', sn.humidity),
+    co2Class: valClassFor('co2', sn.co2),
+    pm25Class: valClassFor('pm25', sn.pm25),
+    tvocClass: valClassFor('tvoc', sn.tvoc),
     temperature: sn.temperature,
     humidity: sn.humidity,
     co2: sn.co2,

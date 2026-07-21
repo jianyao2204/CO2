@@ -1,39 +1,65 @@
 const api = require('../../util/api.js');
-const { STATUS_META, SEVERITY_META, METRIC_LABEL, formatTime } = require('../../util/meta.js');
+const {
+  STATUS_META,
+  SEVERITY_META,
+  ALARM_STATUS_META,
+  METRIC_LABEL,
+  formatTime,
+} = require('../../util/meta.js');
 
 Page({
   data: {
     tab: 'buildings', // 'buildings' | 'alarms'
+    alarmView: 'active', // 'active' | 'history'
 
     buildings: [],
     buildingsLoading: true,
     buildingsError: '',
 
-    alarms: [],
-    pendingTotal: 0,
-    alarmsLoading: true,
-    alarmsError: '',
+    active: [],
+    activeTotal: 0,
+    activeLoading: true,
+    activeError: '',
+
+    history: [],
+    historyLoading: false,
+    historyError: '',
+    historyLoaded: false,
   },
 
   onLoad() {
     this.loadBuildings();
-    this.loadAlarms();
+    this.loadActive();
   },
 
   onShow() {
-    // Refresh alarms when returning from a detail page (one may be handled).
-    if (this._loaded) this.loadAlarms();
+    // Returning from a detail page — an alarm may have been handled.
+    if (this._loaded) {
+      this.loadBuildings();
+      this.loadActive();
+      if (this.data.historyLoaded) this.loadHistory();
+    }
     this._loaded = true;
   },
 
   onPullDownRefresh() {
-    Promise.all([this.loadBuildings(), this.loadAlarms()]).then(() => {
+    Promise.all([this.loadBuildings(), this.loadActive(), this.loadHistory()]).then(() => {
       tt.stopPullDownRefresh();
     });
   },
 
   switchTab(e) {
-    this.setData({ tab: e.currentTarget.dataset.tab });
+    const tab = e.currentTarget.dataset.tab;
+    this.setData({ tab });
+    if (tab === 'alarms' && this.data.alarmView === 'history' && !this.data.historyLoaded) {
+      this.loadHistory();
+    }
+  },
+
+  switchAlarmView(e) {
+    const alarmView = e.currentTarget.dataset.view;
+    this.setData({ alarmView });
+    if (alarmView === 'history' && !this.data.historyLoaded) this.loadHistory();
   },
 
   loadBuildings() {
@@ -47,52 +73,57 @@ Page({
         });
         this.setData({ buildings: items, buildingsLoading: false });
       })
-      .catch(() => {
-        this.setData({
-          buildingsLoading: false,
-          buildingsError: 'Failed to load buildings, please try again later',
-        });
-      });
+      .catch(() => this.setData({ buildingsLoading: false, buildingsError: 'Failed to load buildings, please try again later' }));
   },
 
-  loadAlarms() {
-    this.setData({ alarmsLoading: true, alarmsError: '' });
+  loadActive() {
+    this.setData({ activeLoading: true, activeError: '' });
     return api
-      .getPendingAlarms()
+      .getActiveAlarms()
+      .then((res) => {
+        const items = (res.items || []).map((a) => this.decorateAlarm(a));
+        this.setData({ active: items, activeTotal: res.activeTotal || 0, activeLoading: false });
+      })
+      .catch(() => this.setData({ activeLoading: false, activeError: 'Failed to load alarms, please try again later' }));
+  },
+
+  loadHistory() {
+    this.setData({ historyLoading: true, historyError: '' });
+    return api
+      .getAlarmHistory()
       .then((res) => {
         const items = (res.items || []).map((a) => {
-          const sev = SEVERITY_META[a.severity] || SEVERITY_META.low;
+          const st = ALARM_STATUS_META[a.status] || ALARM_STATUS_META.handled;
           return {
-            ...a,
-            sevLabel: sev.label,
-            sevBadge: sev.badge,
-            sevBar: sev.bar,
-            metricLabel: METRIC_LABEL[a.metric] || a.metric,
-            timeText: formatTime(a.triggeredAt),
+            ...this.decorateAlarm(a),
+            statusLabel: st.label,
+            statusBadge: st.badge,
+            resolvedText: formatTime(a.resolvedAt),
           };
         });
-        this.setData({
-          alarms: items,
-          pendingTotal: res.pendingTotal || 0,
-          alarmsLoading: false,
-        });
+        this.setData({ history: items, historyLoading: false, historyLoaded: true });
       })
-      .catch(() => {
-        this.setData({
-          alarmsLoading: false,
-          alarmsError: 'Failed to load alarms, please try again later',
-        });
-      });
+      .catch(() => this.setData({ historyLoading: false, historyError: 'Failed to load history' }));
+  },
+
+  decorateAlarm(a) {
+    const sev = SEVERITY_META[a.severity] || SEVERITY_META.low;
+    return {
+      ...a,
+      sevLabel: sev.label,
+      sevBadge: sev.badge,
+      sevBar: sev.bar,
+      metricLabel: METRIC_LABEL[a.metric] || a.metric,
+      timeText: formatTime(a.triggeredAt),
+    };
   },
 
   openBuilding(e) {
     tt.navigateTo({ url: '/pages/building/building?id=' + e.currentTarget.dataset.id });
   },
-
   openAlarm(e) {
     tt.navigateTo({ url: '/pages/alarm/alarm?id=' + e.currentTarget.dataset.id });
   },
-
   openAdmin() {
     tt.navigateTo({ url: '/pages/authorization/authorization' });
   },

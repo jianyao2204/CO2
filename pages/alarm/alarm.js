@@ -9,7 +9,9 @@ Page({
     error: '',
 
     detail: null,
-    isPending: false,
+    isActive: false,
+    isHandled: false,
+    isRecovered: false,
 
     // display helpers
     sevLabel: '',
@@ -21,6 +23,8 @@ Page({
     triggeredText: '',
     handledText: '',
     handleResultLabel: '',
+    resolvedText: '',
+    resolvedReason: '',
 
     // handle form
     resultLabels: config.handleResults.map((r) => r.label),
@@ -45,12 +49,15 @@ Page({
 
   applyDetail(d) {
     const sev = SEVERITY_META[d.severity] || SEVERITY_META.low;
-    const st = ALARM_STATUS_META[d.status] || ALARM_STATUS_META.pending;
+    const st = ALARM_STATUS_META[d.status] || ALARM_STATUS_META.active;
     const resultOpt = config.handleResults.find((r) => r.value === d.handleResult);
+    const isActive = d.status === 'active' || d.status === 'pending';
     this.setData({
       loading: false,
       detail: d,
-      isPending: d.status === 'pending',
+      isActive,
+      isHandled: d.status === 'handled',
+      isRecovered: d.status === 'recovered',
       sevLabel: sev.label,
       sevBadge: sev.badge,
       sevBar: sev.bar,
@@ -60,6 +67,8 @@ Page({
       triggeredText: formatTime(d.triggeredAt),
       handledText: formatTime(d.handledAt),
       handleResultLabel: resultOpt ? resultOpt.label : d.handleResult || '—',
+      resolvedText: formatTime(d.resolvedAt),
+      resolvedReason: d.resolvedReason || 'Reading returned to normal',
     });
   },
 

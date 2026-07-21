@@ -26,7 +26,7 @@
     >
       <image class="ic-16" src="{{tab === 'alarms' ? '/image/bell-active.svg' : '/image/bell-gray.svg'}}" />
       <text>Alarms</text>
-      <text tt:if="{{pendingTotal > 0}}" class="seg-count">{{pendingTotal}}</text>
+      <text tt:if="{{activeTotal > 0}}" class="seg-count">{{activeTotal}}</text>
     </view>
   </view>
 
@@ -67,47 +67,78 @@
 
   <!-- Alarms tab -->
   <view tt:if="{{tab === 'alarms'}}">
-    <view tt:if="{{pendingTotal > 0 && !alarmsLoading && !alarmsError}}" class="pending-head">
-      <text class="badge-solid">{{pendingTotal}} pending</text>
+    <!-- Active / History filter -->
+    <view class="filter">
+      <view class="filter-item {{alarmView === 'active' ? 'filter-on' : ''}}" data-view="active" bindtap="switchAlarmView">
+        Active<text tt:if="{{activeTotal > 0}}"> ({{activeTotal}})</text>
+      </view>
+      <view class="filter-item {{alarmView === 'history' ? 'filter-on' : ''}}" data-view="history" bindtap="switchAlarmView">
+        History
+      </view>
     </view>
 
-    <view tt:if="{{alarmsLoading}}" class="state">Loading…</view>
-    <view tt:elif="{{alarmsError}}" class="card card-pad state state-error">{{alarmsError}}</view>
-    <view tt:elif="{{alarms.length === 0}}" class="state-box state state-col">
-      <image class="ic-empty" src="/image/bell-off.svg" />
-      <view>No pending alarms</view>
-      <view class="state-sub">Everything is running normally</view>
-    </view>
+    <!-- Active list -->
+    <block tt:if="{{alarmView === 'active'}}">
+      <view tt:if="{{activeLoading}}" class="state">Loading…</view>
+      <view tt:elif="{{activeError}}" class="card card-pad state state-error">{{activeError}}</view>
+      <view tt:elif="{{active.length === 0}}" class="state-box state state-col">
+        <image class="ic-empty" src="/image/bell-off.svg" />
+        <view>No active alarms</view>
+        <view class="state-sub">Everything is within limits</view>
+      </view>
 
-    <view tt:else class="stack">
-      <view
-        tt:for="{{alarms}}"
-        tt:key="id"
-        class="card alarm-card"
-        data-id="{{item.id}}"
-        bindtap="openAlarm"
-      >
-        <view class="alarm-bar" style="background: {{item.sevBar}}"></view>
-        <view class="alarm-body">
-          <view class="row-main">
-            <view class="alarm-title">
-              <image class="ic-16" src="/image/alert-red.svg" />
-              <text class="bold truncate">{{item.buildingName}}</text>
+      <view tt:else class="stack">
+        <view tt:for="{{active}}" tt:key="id" class="card alarm-card" data-id="{{item.id}}" bindtap="openAlarm">
+          <view class="alarm-bar" style="background: {{item.sevBar}}"></view>
+          <view class="alarm-body">
+            <view class="row-main">
+              <view class="alarm-title">
+                <image class="ic-16" src="/image/alert-red.svg" />
+                <text class="bold truncate">{{item.buildingName}}</text>
+              </view>
+              <view class="subtitle truncate">{{item.areaName}} · {{item.sensorName}}</view>
+              <view class="alarm-metric">
+                <text class="muted">{{item.metricLabel}}</text>
+                <text class="num bold metric-val">{{item.value}}{{item.unit}}</text>
+              </view>
+              <view class="alarm-time">{{item.timeText}}</view>
             </view>
+            <view class="row-side">
+              <text class="badge {{item.sevBadge}}">{{item.sevLabel}}</text>
+              <view class="chev"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- History list -->
+    <block tt:else>
+      <view tt:if="{{historyLoading}}" class="state">Loading…</view>
+      <view tt:elif="{{historyError}}" class="card card-pad state state-error">{{historyError}}</view>
+      <view tt:elif="{{history.length === 0}}" class="state-box state state-col">
+        <image class="ic-empty" src="/image/check.svg" />
+        <view>No resolved alarms yet</view>
+      </view>
+
+      <view tt:else class="stack">
+        <view tt:for="{{history}}" tt:key="id" class="card card-pad row" data-id="{{item.id}}" bindtap="openAlarm">
+          <view class="row-main">
+            <view class="bold truncate">{{item.buildingName}}</view>
             <view class="subtitle truncate">{{item.areaName}} · {{item.sensorName}}</view>
             <view class="alarm-metric">
               <text class="muted">{{item.metricLabel}}</text>
               <text class="num bold metric-val">{{item.value}}{{item.unit}}</text>
             </view>
-            <view class="alarm-time">{{item.timeText}}</view>
+            <view class="alarm-time">Resolved {{item.resolvedText}}</view>
           </view>
           <view class="row-side">
-            <text class="badge {{item.sevBadge}}">{{item.sevLabel}}</text>
+            <text class="badge {{item.statusBadge}}">{{item.statusLabel}}</text>
             <view class="chev"></view>
           </view>
         </view>
       </view>
-    </view>
+    </block>
   </view>
 
 </view>
