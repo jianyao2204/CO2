@@ -9,6 +9,8 @@
  * Every accessor returns a Promise so pages can `await` it exactly like the
  * real HTTP client — flipping config.useMock to false swaps in real requests
  * with no page-level changes.
+ *
+ * Zone taxonomy is limited to: Office Zone, Meeting Rooms, Pantry.
  */
 
 const app = getApp();
@@ -18,45 +20,64 @@ const app = getApp();
 const buildings = [
   { id: 'b1', name: 'Tower A · HQ', location: 'Chaoyang, Beijing' },
   { id: 'b2', name: 'R&D Center', location: 'Haidian, Beijing' },
-  { id: 'b3', name: 'Logistics Warehouse', location: 'Yizhuang, Beijing' },
+  { id: 'b3', name: 'Riverside Office', location: 'Yizhuang, Beijing' },
 ];
 
 const floors = [
-  { id: 'f1', buildingId: 'b1', name: 'F1 · Lobby', levelOrder: 1 },
-  { id: 'f2', buildingId: 'b1', name: 'F2 · Office', levelOrder: 2 },
-  { id: 'f3', buildingId: 'b1', name: 'F3 · Laboratory', levelOrder: 3 },
-  { id: 'f4', buildingId: 'b2', name: 'F1 · Workshop', levelOrder: 1 },
-  { id: 'f5', buildingId: 'b2', name: 'F2 · Design Studio', levelOrder: 2 },
-  { id: 'f6', buildingId: 'b3', name: 'G · Storage', levelOrder: 1 },
+  { id: 'f1', buildingId: 'b1', name: 'F1', levelOrder: 1 },
+  { id: 'f2', buildingId: 'b1', name: 'F2', levelOrder: 2 },
+  { id: 'f3', buildingId: 'b1', name: 'F3', levelOrder: 3 },
+  { id: 'f4', buildingId: 'b2', name: 'F1', levelOrder: 1 },
+  { id: 'f5', buildingId: 'b2', name: 'F2', levelOrder: 2 },
+  { id: 'f6', buildingId: 'b3', name: 'F1', levelOrder: 1 },
 ];
 
+// Only three zone types are used across the portfolio.
 const areas = [
-  { id: 'a1', floorId: 'f1', name: 'Main Lobby' },
-  { id: 'a2', floorId: 'f1', name: 'Reception' },
-  { id: 'a3', floorId: 'f2', name: 'Open Office' },
-  { id: 'a4', floorId: 'f2', name: 'Meeting Rooms' },
-  { id: 'a5', floorId: 'f3', name: 'Chemistry Lab' },
-  { id: 'a6', floorId: 'f3', name: 'Instrument Room' },
-  { id: 'a7', floorId: 'f4', name: 'Assembly Line' },
-  { id: 'a8', floorId: 'f5', name: 'Studio' },
-  { id: 'a9', floorId: 'f6', name: 'Cold Storage' },
+  { id: 'a1', floorId: 'f1', name: 'Office Zone' },
+  { id: 'a2', floorId: 'f1', name: 'Meeting Rooms' },
+  { id: 'a3', floorId: 'f1', name: 'Pantry' },
+  { id: 'a4', floorId: 'f2', name: 'Office Zone' },
+  { id: 'a5', floorId: 'f2', name: 'Meeting Rooms' },
+  { id: 'a6', floorId: 'f2', name: 'Pantry' },
+  { id: 'a7', floorId: 'f3', name: 'Office Zone' },
+  { id: 'a8', floorId: 'f3', name: 'Pantry' },
+  { id: 'a9', floorId: 'f4', name: 'Office Zone' },
+  { id: 'a10', floorId: 'f4', name: 'Meeting Rooms' },
+  { id: 'a11', floorId: 'f4', name: 'Pantry' },
+  { id: 'a12', floorId: 'f5', name: 'Office Zone' },
+  { id: 'a13', floorId: 'f5', name: 'Pantry' },
+  { id: 'a14', floorId: 'f6', name: 'Office Zone' },
+  { id: 'a15', floorId: 'f6', name: 'Pantry' },
 ];
 
 // sensor + its latest reading, flattened for convenience
+// s(id, areaId, name, temperature, humidity, co2, pm25, tvoc, status)
 const sensors = [
-  s('s1', 'a1', 'Lobby-01', 22.4, 46, 620, 12, 0.28, 'normal'),
-  s('s2', 'a1', 'Lobby-02', 22.9, 48, 680, 15, 0.31, 'normal'),
-  s('s3', 'a2', 'Reception-01', 23.1, 44, 710, 14, 0.30, 'normal'),
-  s('s4', 'a3', 'Office-01', 24.2, 41, 940, 33, 0.42, 'normal'),
-  s('s5', 'a3', 'Office-03', 25.6, 39, 1180, 96, 0.61, 'warning'),
-  s('s6', 'a4', 'Meeting-01', 24.8, 43, 1020, 28, 0.44, 'normal'),
-  s('s7', 'a5', 'Lab-CO2-01', 27.9, 35, 1860, 71, 0.98, 'alarm'),
-  s('s8', 'a5', 'Lab-CO2-02', 26.4, 37, 1240, 52, 0.72, 'warning'),
-  s('s9', 'a6', 'Instrument-01', 21.8, 40, 560, 9, 0.22, 'normal'),
-  s('s10', 'a7', 'Line-01', 26.1, 52, 890, 44, 0.55, 'normal'),
-  s('s11', 'a7', 'Line-02', 28.3, 55, 1320, 61, 0.83, 'warning'),
-  s('s12', 'a8', 'Studio-01', 23.5, 45, 700, 16, 0.29, 'normal'),
-  s('s13', 'a9', 'Cold-01', 4.2, 78, 480, 7, 0.12, 'normal'),
+  // b1 / F1
+  s('s1', 'a1', 'F1-Office-01', 22.6, 45, 640, 12, 0.26, 'normal'),
+  s('s2', 'a1', 'F1-Office-02', 23.1, 44, 720, 15, 0.30, 'normal'),
+  s('s3', 'a2', 'F1-Meet-01', 24.8, 43, 1180, 30, 0.52, 'warning'),
+  s('s4', 'a3', 'F1-Pantry-01', 23.4, 48, 700, 14, 0.28, 'normal'),
+  // b1 / F2
+  s('s5', 'a4', 'F2-Office-01', 24.5, 40, 1860, 45, 0.71, 'alarm'),
+  s('s6', 'a4', 'F2-Office-02', 23.8, 41, 780, 16, 0.31, 'normal'),
+  s('s7', 'a5', 'F2-Meet-01', 23.9, 42, 820, 18, 0.33, 'normal'),
+  s('s8', 'a6', 'F2-Pantry-01', 23.2, 47, 690, 13, 0.27, 'normal'),
+  // b1 / F3
+  s('s9', 'a7', 'F3-Office-01', 22.9, 44, 610, 11, 0.24, 'normal'),
+  s('s10', 'a8', 'F3-Pantry-01', 23.0, 46, 660, 12, 0.25, 'normal'),
+  // b2 / F1
+  s('s11', 'a9', 'R1-Office-01', 23.5, 43, 760, 17, 0.32, 'normal'),
+  s('s12', 'a9', 'R1-Office-02', 28.3, 46, 900, 22, 0.44, 'warning'),
+  s('s13', 'a10', 'R1-Meet-01', 24.1, 42, 830, 19, 0.34, 'normal'),
+  s('s14', 'a11', 'R1-Pantry-01', 23.3, 48, 710, 14, 0.28, 'normal'),
+  // b2 / F2
+  s('s15', 'a12', 'R2-Office-01', 22.7, 44, 650, 12, 0.25, 'normal'),
+  s('s16', 'a13', 'R2-Pantry-01', 23.1, 47, 680, 13, 0.26, 'normal'),
+  // b3 / F1
+  s('s17', 'a14', 'W1-Office-01', 22.8, 45, 620, 11, 0.23, 'normal'),
+  s('s18', 'a15', 'W1-Pantry-01', 23.0, 46, 640, 12, 0.24, 'normal'),
 ];
 
 function s(id, areaId, name, temperature, humidity, co2, pm25, tvoc, status) {
@@ -81,8 +102,8 @@ const alarms = [
     id: 'al1',
     buildingId: 'b1',
     buildingName: 'Tower A · HQ',
-    areaName: 'Chemistry Lab',
-    sensorName: 'Lab-CO2-01',
+    areaName: 'Office Zone',
+    sensorName: 'F2-Office-01',
     metric: 'co2',
     value: 1860,
     unit: 'ppm',
@@ -94,11 +115,11 @@ const alarms = [
     id: 'al2',
     buildingId: 'b1',
     buildingName: 'Tower A · HQ',
-    areaName: 'Open Office',
-    sensorName: 'Office-03',
-    metric: 'pm25',
-    value: 96,
-    unit: 'μg/m³',
+    areaName: 'Meeting Rooms',
+    sensorName: 'F1-Meet-01',
+    metric: 'co2',
+    value: 1180,
+    unit: 'ppm',
     severity: 'medium',
     status: 'pending',
     triggeredAt: minutesAgo(52),
@@ -107,8 +128,8 @@ const alarms = [
     id: 'al3',
     buildingId: 'b2',
     buildingName: 'R&D Center',
-    areaName: 'Assembly Line',
-    sensorName: 'Line-02',
+    areaName: 'Office Zone',
+    sensorName: 'R1-Office-02',
     metric: 'temperature',
     value: 28.3,
     unit: '℃',
@@ -121,7 +142,7 @@ const alarms = [
     buildingId: 'b1',
     buildingName: 'Tower A · HQ',
     areaName: 'Meeting Rooms',
-    sensorName: 'Meeting-01',
+    sensorName: 'F2-Meet-01',
     metric: 'co2',
     value: 1420,
     unit: 'ppm',
@@ -157,7 +178,7 @@ const authorizations = [
   {
     id: 'auth3',
     buildingId: 'b3',
-    buildingName: 'Logistics Warehouse',
+    buildingName: 'Riverside Office',
     managerName: 'Li Na',
     pushEnabled: false,
     authorizedAt: minutesAgo(60 * 30),

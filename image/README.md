@@ -1,7 +1,19 @@
 # image/
 
-The gadget draws its icons (chevrons, status dots, warning glyphs) with TTSS
-and Unicode rather than bitmaps, so no PNG assets are required to run.
+Icon assets for the gadget — a small [lucide](https://lucide.dev)-style SVG set
+(the same icons the original web app used), colored to the app's theme:
 
-Drop custom raster assets here (e.g. a real tab-bar icon set) if you later add
-a global `tabBar` to `app.json`, then reference them as `/image/<name>.png`.
+| File | Used for |
+| --- | --- |
+| `building-active.svg` / `building-gray.svg` | Buildings tab (active / inactive) |
+| `bell-active.svg` / `bell-gray.svg` | Alarms tab (active / inactive) |
+| `bell-off.svg` | "No pending alarms" empty state |
+| `building-empty.svg` | "No authorized buildings" empty state |
+| `alert-red.svg` / `alert-amber.svg` / `alert-white.svg` | Alarm & warning markers |
+| `location.svg` | Building card location line |
+| `refresh.svg` | Building detail refresh |
+| `check.svg` | Handling-record header |
+| `back.svg` | Back buttons |
+
+Expandable chevrons stay CSS-drawn (in `app.ttss`) so they animate on
+open/close. Referenced from pages as `/image/<name>.svg`.

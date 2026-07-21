@@ -8,6 +8,7 @@ function decorateSensor(sn) {
     name: sn.name,
     status: sn.status,
     abnormal: sn.status !== 'normal',
+    alertIcon: sn.status === 'alarm' ? '/image/alert-red.svg' : '/image/alert-amber.svg',
     valClass: meta.val,
     statusLabel: meta.label,
     statusBadge: meta.badge,

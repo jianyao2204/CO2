@@ -4,7 +4,10 @@
 
   <block tt:elif="{{error}}">
     <view class="topbar">
-      <view class="back" bindtap="goBack">‹ Back</view>
+      <view class="back" bindtap="goBack">
+        <image class="ic-18" src="/image/back.svg" />
+        <text>Back</text>
+      </view>
     </view>
     <view class="card card-pad state state-error">{{error}}</view>
   </block>
@@ -12,8 +15,14 @@
   <block tt:else>
     <!-- Top bar -->
     <view class="topbar">
-      <view class="back" bindtap="goBack">‹ Back</view>
-      <view class="refresh {{refreshing ? 'spinning' : ''}}" bindtap="onRefresh">↻ Refresh</view>
+      <view class="back" bindtap="goBack">
+        <image class="ic-18" src="/image/back.svg" />
+        <text>Back</text>
+      </view>
+      <view class="refresh {{refreshing ? 'spinning' : ''}}" bindtap="onRefresh">
+        <image class="ic-16" src="/image/refresh.svg" />
+        <text>Refresh</text>
+      </view>
     </view>
 
     <!-- Title -->
@@ -29,7 +38,10 @@
 
     <!-- Abnormal banner -->
     <view tt:if="{{abnormalPoints.length > 0}}" class="banner">
-      <view class="banner-title">⚠ Abnormal points ({{abnormalPoints.length}})</view>
+      <view class="banner-title">
+        <image class="ic-16" src="/image/alert-red.svg" />
+        <text>Abnormal points ({{abnormalPoints.length}})</text>
+      </view>
       <view tt:for="{{abnormalPoints}}" tt:key="areaName" class="banner-item">
         <text class="dot {{item.dotClass}}"></text>
         <text>{{item.floorName}} · {{item.areaName}}</text>
@@ -71,7 +83,7 @@
               <view tt:for="{{area.sensors}}" tt:for-item="sensor" tt:for-index="si" tt:key="id" class="sensor">
                 <view class="sensor-head">
                   <view class="sensor-name">
-                    <text tt:if="{{sensor.abnormal}}" class="warn-glyph">⚠</text>
+                    <image tt:if="{{sensor.abnormal}}" class="ic-14" src="{{sensor.alertIcon}}" />
                     <text class="truncate">{{sensor.name}}</text>
                   </view>
                   <text class="sensor-time">{{sensor.recordedText}}</text>

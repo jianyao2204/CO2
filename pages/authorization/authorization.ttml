@@ -1,7 +1,10 @@
 <view class="page">
 
   <view class="topbar">
-    <view class="back" bindtap="goBack">‹ Back</view>
+    <view class="back" bindtap="goBack">
+      <image class="ic-18" src="/image/back.svg" />
+      <text>Back</text>
+    </view>
     <text class="topbar-title">Authorizations</text>
     <view class="add-btn" bindtap="toggleForm">{{showForm ? 'Close' : '+ Add'}}</view>
   </view>

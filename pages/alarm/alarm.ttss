@@ -8,6 +8,9 @@
   font-size: 28rpx;
   color: var(--muted);
   width: 120rpx;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
 }
 .topbar-title {
   font-size: 32rpx;
@@ -42,10 +45,6 @@
   align-items: center;
   gap: 12rpx;
 }
-.warn-glyph {
-  color: var(--alarm);
-  font-size: 30rpx;
-}
 
 /* Info rows (shared by summary + record) */
 .info {
@@ -79,6 +78,9 @@
 }
 .record-title {
   color: var(--success);
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
 }
 .field {
   margin-bottom: 28rpx;

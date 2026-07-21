@@ -15,13 +15,17 @@
       class="seg-item {{tab === 'buildings' ? 'seg-active' : ''}}"
       data-tab="buildings"
       bindtap="switchTab"
-    >Buildings</view>
+    >
+      <image class="ic-16" src="{{tab === 'buildings' ? '/image/building-active.svg' : '/image/building-gray.svg'}}" />
+      <text>Buildings</text>
+    </view>
     <view
       class="seg-item {{tab === 'alarms' ? 'seg-active' : ''}}"
       data-tab="alarms"
       bindtap="switchTab"
     >
-      Alarms
+      <image class="ic-16" src="{{tab === 'alarms' ? '/image/bell-active.svg' : '/image/bell-gray.svg'}}" />
+      <text>Alarms</text>
       <text tt:if="{{pendingTotal > 0}}" class="seg-count">{{pendingTotal}}</text>
     </view>
   </view>
@@ -30,7 +34,10 @@
   <view tt:if="{{tab === 'buildings'}}">
     <view tt:if="{{buildingsLoading}}" class="state">Loading…</view>
     <view tt:elif="{{buildingsError}}" class="card card-pad state state-error">{{buildingsError}}</view>
-    <view tt:elif="{{buildings.length === 0}}" class="state-box state">No authorized buildings</view>
+    <view tt:elif="{{buildings.length === 0}}" class="state-box state state-col">
+      <image class="ic-empty" src="/image/building-empty.svg" />
+      <view>No authorized buildings</view>
+    </view>
 
     <view tt:else class="stack">
       <view
@@ -42,11 +49,17 @@
       >
         <view class="row-main">
           <view class="bold truncate">{{item.name}}</view>
-          <view class="subtitle truncate loc">{{item.location}}</view>
+          <view class="loc">
+            <image class="ic-loc" src="/image/location.svg" />
+            <text class="subtitle truncate">{{item.location}}</text>
+          </view>
         </view>
         <view class="row-side">
           <text class="badge {{item.statusBadge}}">{{item.statusLabel}}</text>
-          <text tt:if="{{item.alarmCount > 0}}" class="badge-solid">⚠ {{item.alarmCount}} Alarms</text>
+          <view tt:if="{{item.alarmCount > 0}}" class="badge-solid">
+            <image class="ic-12" src="/image/alert-white.svg" />
+            <text>{{item.alarmCount}} Alarms</text>
+          </view>
         </view>
       </view>
     </view>
@@ -60,7 +73,8 @@
 
     <view tt:if="{{alarmsLoading}}" class="state">Loading…</view>
     <view tt:elif="{{alarmsError}}" class="card card-pad state state-error">{{alarmsError}}</view>
-    <view tt:elif="{{alarms.length === 0}}" class="state-box state">
+    <view tt:elif="{{alarms.length === 0}}" class="state-box state state-col">
+      <image class="ic-empty" src="/image/bell-off.svg" />
       <view>No pending alarms</view>
       <view class="state-sub">Everything is running normally</view>
     </view>
@@ -77,7 +91,7 @@
         <view class="alarm-body">
           <view class="row-main">
             <view class="alarm-title">
-              <text class="warn-glyph">⚠</text>
+              <image class="ic-16" src="/image/alert-red.svg" />
               <text class="bold truncate">{{item.buildingName}}</text>
             </view>
             <view class="subtitle truncate">{{item.areaName}} · {{item.sensorName}}</view>

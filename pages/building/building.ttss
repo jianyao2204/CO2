@@ -7,12 +7,18 @@
 .back {
   font-size: 28rpx;
   color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
 }
 .refresh {
   font-size: 26rpx;
   color: var(--primary);
   padding: 6rpx 20rpx;
   border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
 }
 .refresh:active {
   background: var(--accent);
@@ -51,6 +57,9 @@
   font-size: 26rpx;
   font-weight: 600;
   color: var(--alarm);
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
 }
 .banner-item {
   display: flex;
@@ -189,10 +198,6 @@
 }
 .sensor-badge {
   margin-top: 16rpx;
-}
-.warn-glyph {
-  color: var(--alarm);
-  font-size: 26rpx;
 }
 .mini-empty {
   text-align: center;

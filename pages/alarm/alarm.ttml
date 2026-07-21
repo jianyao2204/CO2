@@ -1,7 +1,10 @@
 <view class="page">
 
   <view class="topbar">
-    <view class="back" bindtap="goBack">‹ Back</view>
+    <view class="back" bindtap="goBack">
+      <image class="ic-18" src="/image/back.svg" />
+      <text>Back</text>
+    </view>
     <text class="topbar-title">Alarm Details</text>
     <view class="back-spacer"></view>
   </view>
@@ -16,7 +19,7 @@
       <view class="summary-body">
         <view class="summary-top">
           <view class="summary-title">
-            <text class="warn-glyph">⚠</text>
+            <image class="ic-20" src="/image/alert-red.svg" />
             <text class="bold">{{detail.buildingName}}</text>
           </view>
           <text class="badge {{statusBadge}}">{{statusLabel}}</text>
@@ -80,7 +83,10 @@
 
     <!-- Handling record (handled) -->
     <view tt:else class="card card-pad handle">
-      <view class="section-title record-title">✓ Handling Record</view>
+      <view class="section-title record-title">
+        <image class="ic-18" src="/image/check.svg" />
+        <text>Handling Record</text>
+      </view>
       <view class="info">
         <view class="info-row">
           <text class="muted">Handler</text>

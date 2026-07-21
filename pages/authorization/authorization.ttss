@@ -8,6 +8,9 @@
   font-size: 28rpx;
   color: var(--muted);
   width: 120rpx;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
 }
 .topbar-title {
   font-size: 32rpx;

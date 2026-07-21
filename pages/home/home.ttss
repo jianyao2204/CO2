@@ -66,6 +66,14 @@
 }
 .loc {
   margin-top: 6rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.state-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .row-side {
   flex-shrink: 0;
@@ -103,10 +111,6 @@
   display: flex;
   align-items: center;
   gap: 12rpx;
-}
-.warn-glyph {
-  color: var(--alarm);
-  font-size: 26rpx;
 }
 .alarm-metric {
   margin-top: 12rpx;

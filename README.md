@@ -30,7 +30,7 @@ pages/
   building/                      Building → floor → area → sensor drill-down
   alarm/                         Alarm detail + handling form / record
   authorization/                 Admin: grant access & toggle alarm push
-image/                           (icons are CSS-drawn; assets optional)
+image/                           lucide-style SVG icon set (see image/README)
 ```
 
 ## Screens
@@ -39,8 +39,9 @@ image/                           (icons are CSS-drawn; assets optional)
   (status badge + pending-alarm count per site) and the **Alarms** list
   (severity color bar, metric reading, trigger time).
 - **Building detail** — overview header with an abnormal-points banner, then a
-  collapsible **Floor → Area → Sensor** tree. Each sensor shows Temp / Humidity
-  / CO₂ and expands to PM2.5 / TVOC.
+  collapsible **Floor → Area → Sensor** tree. Areas use a fixed zone taxonomy
+  (**Office Zone**, **Meeting Rooms**, **Pantry**). Each sensor shows Temp /
+  Humidity / CO₂ and expands to PM2.5 / TVOC.
 - **Alarm detail** — full alarm context; pending alarms show a handling form
   (result picker + notes), handled alarms show the handling record.
 - **Authorizations** — grant a manager access to a building and toggle whether
