@@ -1,0 +1,86 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+.back {
+  font-size: 28rpx;
+  color: var(--muted);
+  width: 120rpx;
+}
+.topbar-title {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+.add-btn {
+  width: 120rpx;
+  text-align: right;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Form */
+.form {
+  margin-bottom: 24rpx;
+}
+.field {
+  margin-bottom: 24rpx;
+}
+.field-label {
+  display: block;
+  font-size: 26rpx;
+  margin-bottom: 12rpx;
+}
+.picker,
+.input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 2rpx solid var(--border);
+  border-radius: 14rpx;
+  padding: 22rpx 24rpx;
+  font-size: 28rpx;
+  background: var(--card);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* List */
+.list {
+  margin-top: 8rpx;
+}
+.auth-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.auth-info {
+  flex: 1;
+  min-width: 0;
+}
+.auth-time {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+}
+.remove {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: var(--alarm);
+  padding: 6rpx 18rpx;
+  border: 2rpx solid var(--alarm-bg);
+  border-radius: 999rpx;
+  background: var(--alarm-bg);
+}
+.auth-push {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid var(--border);
+  font-size: 26rpx;
+}

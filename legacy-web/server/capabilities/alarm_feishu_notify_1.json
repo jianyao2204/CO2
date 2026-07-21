@@ -1,0 +1,74 @@
+{
+  "id": "alarm_feishu_notify_1",
+  "pluginKey": "@official-plugins/send-feishu-message",
+  "pluginVersion": "1.0.29",
+  "name": "报警飞书消息推送",
+  "description": "楼栋传感器发生报警时，向已授权且开启推送的管理人员发送飞书卡片消息，包含报警信息及详情入口。",
+  "icon": "",
+  "paramsSchema": {
+    "type": "object",
+    "properties": {
+      "alarm_detail_url": {
+        "type": "string",
+        "description": "报警详情页跳转链接"
+      },
+      "alarm_building": {
+        "type": "string",
+        "description": "报警楼栋名称"
+      },
+      "alarm_monitoring_point": {
+        "type": "string",
+        "description": "报警监测点位置"
+      },
+      "alarm_indicator": {
+        "type": "string",
+        "description": "报警指标名称"
+      },
+      "alarm_actual_value": {
+        "description": "报警指标实测值",
+        "type": "string"
+      },
+      "alarm_trigger_time": {
+        "type": "string",
+        "description": "报警触发时间"
+      },
+      "receiver_user_ids": {
+        "type": "array",
+        "description": "接收人用户ID列表",
+        "items": {
+          "type": "string",
+          "description": "用户ID"
+        }
+      }
+    },
+    "required": [
+      "alarm_building",
+      "alarm_monitoring_point",
+      "alarm_indicator",
+      "alarm_actual_value",
+      "alarm_trigger_time",
+      "receiver_user_ids",
+      "alarm_detail_url"
+    ]
+  },
+  "formValue": {
+    "title": {
+      "titleColor": "red",
+      "title": "传感器报警提醒"
+    },
+    "content": "## ⚠️ 传感器报警提醒\n\n**报警楼栋**：{{input.alarm_building}}\n**监测点**：{{input.alarm_monitoring_point}}\n**报警指标**：{{input.alarm_indicator}}\n**实测值**：{{input.alarm_actual_value}}\n**触发时间**：{{input.alarm_trigger_time}}\n\n请相关管理人员及时处理！",
+    "receiverUserList": "{{input.receiver_user_ids}}",
+    "receiverGroupList": [],
+    "sender": "bot",
+    "buttons": [
+      {
+        "style": "danger",
+        "text": "查看报警详情",
+        "url": "{{input.alarm_detail_url}}"
+      }
+    ]
+  },
+  "createdAt": 1784186612017,
+  "updatedAt": 1784186612017,
+  "createdBy": 7557921136026124320
+}

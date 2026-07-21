@@ -1,0 +1,120 @@
+<view class="page">
+
+  <view tt:if="{{loading}}" class="state">Loading…</view>
+
+  <block tt:elif="{{error}}">
+    <view class="topbar">
+      <view class="back" bindtap="goBack">‹ Back</view>
+    </view>
+    <view class="card card-pad state state-error">{{error}}</view>
+  </block>
+
+  <block tt:else>
+    <!-- Top bar -->
+    <view class="topbar">
+      <view class="back" bindtap="goBack">‹ Back</view>
+      <view class="refresh {{refreshing ? 'spinning' : ''}}" bindtap="onRefresh">↻ Refresh</view>
+    </view>
+
+    <!-- Title -->
+    <view class="head">
+      <text class="title">{{overview.name}}</text>
+      <text class="badge {{statusBadge}}">{{statusLabel}}</text>
+    </view>
+    <view class="meta-line">
+      <text>{{overview.sensorCount}} monitoring points</text>
+      <text class="dotsep">·</text>
+      <text>Updated {{updatedText}}</text>
+    </view>
+
+    <!-- Abnormal banner -->
+    <view tt:if="{{abnormalPoints.length > 0}}" class="banner">
+      <view class="banner-title">⚠ Abnormal points ({{abnormalPoints.length}})</view>
+      <view tt:for="{{abnormalPoints}}" tt:key="areaName" class="banner-item">
+        <text class="dot {{item.dotClass}}"></text>
+        <text>{{item.floorName}} · {{item.areaName}}</text>
+      </view>
+    </view>
+
+    <!-- Floors -->
+    <view tt:if="{{floors.length === 0}}" class="state-box state">No floor data</view>
+
+    <view tt:else class="stack">
+      <view tt:for="{{floors}}" tt:for-item="floor" tt:for-index="fi" tt:key="id" class="card floor">
+        <!-- Floor header -->
+        <view class="floor-head" data-fi="{{fi}}" bindtap="toggleFloor">
+          <view class="floor-head-left">
+            <text class="dot {{floor.dotClass}}"></text>
+            <text class="bold">{{floor.name}}</text>
+            <text class="badge {{floor.statusBadge}}">{{floor.statusLabel}}</text>
+          </view>
+          <view class="chev {{floor.open ? 'chev-open' : ''}}"></view>
+        </view>
+
+        <!-- Areas -->
+        <view tt:if="{{floor.open}}" class="floor-body">
+          <view tt:if="{{floor.areas.length === 0}}" class="mini-empty">No areas on this floor</view>
+
+          <view tt:for="{{floor.areas}}" tt:for-item="area" tt:for-index="ai" tt:key="id" class="area">
+            <view class="area-head" data-fi="{{fi}}" data-ai="{{ai}}" bindtap="toggleArea">
+              <view class="area-head-left">
+                <text class="dot dot-sm {{area.dotClass}}"></text>
+                <text class="area-name">{{area.name}}</text>
+              </view>
+              <view class="chev {{area.open ? 'chev-open' : ''}}"></view>
+            </view>
+
+            <!-- Sensors -->
+            <view tt:if="{{area.open}}" class="area-body">
+              <view tt:if="{{area.sensors.length === 0}}" class="mini-empty">No sensors</view>
+
+              <view tt:for="{{area.sensors}}" tt:for-item="sensor" tt:for-index="si" tt:key="id" class="sensor">
+                <view class="sensor-head">
+                  <view class="sensor-name">
+                    <text tt:if="{{sensor.abnormal}}" class="warn-glyph">⚠</text>
+                    <text class="truncate">{{sensor.name}}</text>
+                  </view>
+                  <text class="sensor-time">{{sensor.recordedText}}</text>
+                </view>
+
+                <view class="metrics">
+                  <view class="metric">
+                    <text class="num metric-num {{sensor.valClass}}">{{sensor.temperature}}</text>
+                    <text class="metric-label">Temp ℃</text>
+                  </view>
+                  <view class="metric">
+                    <text class="num metric-num {{sensor.valClass}}">{{sensor.humidity}}</text>
+                    <text class="metric-label">Humidity %</text>
+                  </view>
+                  <view class="metric">
+                    <text class="num metric-num {{sensor.valClass}}">{{sensor.co2}}</text>
+                    <text class="metric-label">CO₂ ppm</text>
+                  </view>
+                </view>
+
+                <view class="more-btn" data-fi="{{fi}}" data-ai="{{ai}}" data-si="{{si}}" bindtap="toggleSensor">
+                  <text>More metrics</text>
+                  <view class="chev chev-sm {{sensor.open ? 'chev-open' : ''}}"></view>
+                </view>
+
+                <view tt:if="{{sensor.open}}" class="metrics metrics-extra">
+                  <view class="metric">
+                    <text class="num metric-num {{sensor.valClass}}">{{sensor.pm25}}</text>
+                    <text class="metric-label">PM2.5 μg/m³</text>
+                  </view>
+                  <view class="metric">
+                    <text class="num metric-num {{sensor.valClass}}">{{sensor.tvoc}}</text>
+                    <text class="metric-label">TVOC mg/m³</text>
+                  </view>
+                </view>
+
+                <text tt:if="{{sensor.abnormal}}" class="badge {{sensor.statusBadge}} sensor-badge">{{sensor.statusLabel}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+</view>

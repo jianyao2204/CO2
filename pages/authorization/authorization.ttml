@@ -1,0 +1,51 @@
+<view class="page">
+
+  <view class="topbar">
+    <view class="back" bindtap="goBack">‹ Back</view>
+    <text class="topbar-title">Authorizations</text>
+    <view class="add-btn" bindtap="toggleForm">{{showForm ? 'Close' : '+ Add'}}</view>
+  </view>
+
+  <!-- Add form -->
+  <view tt:if="{{showForm}}" class="card card-pad form">
+    <view class="field">
+      <text class="field-label">Building</text>
+      <picker mode="selector" range="{{buildingNames}}" value="{{buildingIndex}}" bindchange="onBuildingChange">
+        <view class="picker">
+          <text>{{buildingNames[buildingIndex] || 'Select a building'}}</text>
+          <view class="chev"></view>
+        </view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="field-label">Manager</text>
+      <input class="input" value="{{managerName}}" bindinput="onManagerInput" placeholder="Manager name" />
+    </view>
+    <button class="btn-primary" disabled="{{submitting}}" bindtap="submit">
+      {{submitting ? 'Saving…' : 'Grant access'}}
+    </button>
+  </view>
+
+  <!-- List -->
+  <view tt:if="{{loading}}" class="state">Loading…</view>
+  <view tt:elif="{{error}}" class="card card-pad state state-error">{{error}}</view>
+  <view tt:elif="{{items.length === 0}}" class="state-box state">No authorizations yet</view>
+
+  <view tt:else class="stack list">
+    <view tt:for="{{items}}" tt:key="id" class="card card-pad auth">
+      <view class="auth-top">
+        <view class="auth-info">
+          <view class="bold truncate">{{item.buildingName}}</view>
+          <view class="subtitle">Manager · {{item.managerName}}</view>
+          <view class="auth-time">Since {{item.authorizedText}}</view>
+        </view>
+        <view class="remove" data-id="{{item.id}}" bindtap="remove">Remove</view>
+      </view>
+      <view class="auth-push">
+        <text class="muted">Alarm push</text>
+        <switch checked="{{item.pushEnabled}}" color="#16b0a0" data-id="{{item.id}}" bindchange="onPushChange" />
+      </view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,105 @@
+<view class="page">
+
+  <view class="topbar">
+    <view class="back" bindtap="goBack">‹ Back</view>
+    <text class="topbar-title">Alarm Details</text>
+    <view class="back-spacer"></view>
+  </view>
+
+  <view tt:if="{{loading}}" class="state">Loading…</view>
+  <view tt:elif="{{error}}" class="card card-pad state state-error">{{error}}</view>
+
+  <block tt:else>
+    <!-- Summary card -->
+    <view class="card summary">
+      <view class="summary-bar" style="background: {{sevBar}}"></view>
+      <view class="summary-body">
+        <view class="summary-top">
+          <view class="summary-title">
+            <text class="warn-glyph">⚠</text>
+            <text class="bold">{{detail.buildingName}}</text>
+          </view>
+          <text class="badge {{statusBadge}}">{{statusLabel}}</text>
+        </view>
+
+        <view class="info">
+          <view class="info-row">
+            <text class="muted">Monitoring point</text>
+            <text class="info-val">{{detail.areaName}} · {{detail.sensorName}}</text>
+          </view>
+          <view class="info-row">
+            <text class="muted">Metric</text>
+            <text class="info-val">{{metricLabel}}</text>
+          </view>
+          <view class="info-row">
+            <text class="muted">Measured value</text>
+            <text class="info-val num">{{detail.value}}{{detail.unit}}</text>
+          </view>
+          <view class="info-row">
+            <text class="muted">Severity</text>
+            <text class="badge {{sevBadge}}">{{sevLabel}}</text>
+          </view>
+          <view class="info-row">
+            <text class="muted">Triggered at</text>
+            <text class="info-val">{{triggeredText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Handle form (pending) -->
+    <view tt:if="{{isPending}}" class="card card-pad handle">
+      <view class="section-title">Handle Alarm</view>
+
+      <view class="field">
+        <text class="field-label">Handling result</text>
+        <picker mode="selector" range="{{resultLabels}}" value="{{resultIndex}}" bindchange="onResultChange">
+          <view class="picker">
+            <text>{{resultLabels[resultIndex]}}</text>
+            <view class="chev"></view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field-label">Handling notes</text>
+        <textarea
+          class="textarea {{noteError ? 'textarea-error' : ''}}"
+          value="{{handleNote}}"
+          bindinput="onNoteInput"
+          placeholder="Describe the handling process and result"
+          maxlength="500"
+        />
+        <text tt:if="{{noteError}}" class="field-err">Handling notes cannot be empty</text>
+      </view>
+
+      <button class="btn-primary" disabled="{{submitting}}" bindtap="submit">
+        {{submitting ? 'Submitting…' : 'Submit'}}
+      </button>
+    </view>
+
+    <!-- Handling record (handled) -->
+    <view tt:else class="card card-pad handle">
+      <view class="section-title record-title">✓ Handling Record</view>
+      <view class="info">
+        <view class="info-row">
+          <text class="muted">Handler</text>
+          <text class="info-val">{{detail.handlerName || '—'}}</text>
+        </view>
+        <view class="info-row">
+          <text class="muted">Handled at</text>
+          <text class="info-val">{{handledText}}</text>
+        </view>
+        <view class="info-row">
+          <text class="muted">Handling result</text>
+          <text class="info-val">{{handleResultLabel}}</text>
+        </view>
+        <view class="note-block">
+          <text class="muted">Handling notes</text>
+          <text class="note-text">{{detail.handleNote || '—'}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+</view>

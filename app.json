@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/building/building",
+    "pages/alarm/alarm",
+    "pages/authorization/authorization"
+  ],
+  "window": {
+    "navigationBarTitleText": "CO₂ Monitor",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#eef2f1",
+    "onReachBottomDistance": 50
+  }
+}

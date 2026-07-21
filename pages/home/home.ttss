@@ -1,0 +1,127 @@
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28rpx;
+}
+.gear {
+  font-size: 26rpx;
+  color: var(--primary);
+  padding: 8rpx 20rpx;
+  border: 2rpx solid var(--border);
+  border-radius: 999rpx;
+  background: var(--card);
+}
+.gear:active {
+  background: var(--accent);
+}
+
+/* Segmented control */
+.seg {
+  display: flex;
+  gap: 8rpx;
+  background: var(--accent);
+  border-radius: 20rpx;
+  padding: 8rpx;
+  margin-bottom: 28rpx;
+}
+.seg-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 18rpx 0;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--muted);
+  border-radius: 14rpx;
+}
+.seg-active {
+  background: var(--card);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.06);
+}
+.seg-count {
+  background: var(--alarm);
+  color: #fff;
+  font-size: 20rpx;
+  font-weight: 700;
+  border-radius: 999rpx;
+  padding: 0 12rpx;
+  line-height: 32rpx;
+}
+
+/* Building row */
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.row-main {
+  flex: 1;
+  min-width: 0;
+}
+.loc {
+  margin-top: 6rpx;
+}
+.row-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12rpx;
+}
+
+/* Alarm card */
+.pending-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20rpx;
+}
+.alarm-card {
+  position: relative;
+  overflow: hidden;
+}
+.alarm-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8rpx;
+}
+.alarm-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 28rpx 28rpx 28rpx 36rpx;
+}
+.alarm-title {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.warn-glyph {
+  color: var(--alarm);
+  font-size: 26rpx;
+}
+.alarm-metric {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+}
+.metric-val {
+  margin-left: 12rpx;
+}
+.alarm-time {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+}
+.state-sub {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--muted);
+}

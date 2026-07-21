@@ -1,0 +1,9 @@
+{
+  "desc": "Sitemap for the CO₂ Monitor gadget. See Feishu docs for details.",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

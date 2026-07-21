@@ -1,0 +1,183 @@
+/* ============================================================
+   CO₂ Monitor — global styles
+   Design system ported from the web app (see AGENTS.md):
+   teal primary + amber warning + orange-red alarm on a cool
+   grey-white base. Soft blocks, card-grouped, touch friendly.
+   ============================================================ */
+
+page {
+  /* Color tokens (HSL from the design guide, resolved to hex) */
+  --bg: #eef2f1;
+  --card: #ffffff;
+  --fg: #17231f;
+  --muted: #6f8a84;
+  --primary: #16b0a0;
+  --primary-fg: #ffffff;
+  --accent: #e4f2ef;
+  --accent-fg: #2f4a44;
+  --border: #dbe6e3;
+
+  --success: #2eb877;
+  --success-bg: #e9f7ef;
+  --warning: #f2a417;
+  --warning-bg: #fbf1dd;
+  --alarm: #e84930;
+  --alarm-bg: #fbe8e5;
+
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter", "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 24rpx 28rpx 60rpx;
+  box-sizing: border-box;
+}
+
+/* ---- Cards ---- */
+.card {
+  background: var(--card);
+  border: 2rpx solid var(--border);
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+.card-pad {
+  padding: 28rpx;
+}
+.card:active {
+  transform: scale(0.98);
+}
+
+/* ---- Typography helpers ---- */
+.title {
+  font-size: 40rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+  color: var(--fg);
+}
+.subtitle {
+  font-size: 26rpx;
+  color: var(--muted);
+}
+.bold {
+  font-weight: 700;
+  color: var(--fg);
+}
+.muted {
+  color: var(--muted);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.5rpx;
+}
+.truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- Status badges (pill) ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999rpx;
+  padding: 4rpx 16rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.badge-normal { background: var(--success-bg); color: var(--success); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); }
+.badge-alarm { background: var(--alarm-bg); color: var(--alarm); }
+.badge-muted { background: #eef1f0; color: var(--muted); }
+
+/* Solid alarm-count badge */
+.badge-solid {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  border-radius: 999rpx;
+  background: var(--alarm);
+  color: #fff;
+  padding: 4rpx 16rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+/* ---- Status dots ---- */
+.dot {
+  display: inline-block;
+  border-radius: 999rpx;
+  width: 16rpx;
+  height: 16rpx;
+}
+.dot-normal { background: var(--success); }
+.dot-warning { background: var(--warning); }
+.dot-alarm { background: var(--alarm); }
+
+/* ---- Buttons ---- */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background: var(--primary);
+  color: var(--primary-fg);
+  border-radius: 16rpx;
+  padding: 26rpx 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+}
+.btn-primary::after { border: none; }
+.btn-primary[disabled] { opacity: 0.5; }
+.btn-primary:active { opacity: 0.88; }
+
+/* ---- Value coloring by status ---- */
+.val-normal { color: var(--fg); }
+.val-warning { color: var(--warning); }
+.val-alarm { color: var(--alarm); }
+
+/* ---- Empty / loading / error states ---- */
+.state {
+  text-align: center;
+  padding: 72rpx 0;
+  color: var(--muted);
+  font-size: 26rpx;
+}
+.state-error {
+  color: var(--alarm);
+}
+.state-box {
+  border: 2rpx dashed var(--border);
+  border-radius: 24rpx;
+  background: var(--card);
+}
+
+/* ---- Chevron drawn with CSS (no image assets) ---- */
+.chev {
+  width: 16rpx;
+  height: 16rpx;
+  border-right: 4rpx solid var(--muted);
+  border-bottom: 4rpx solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.chev-down {
+  transform: rotate(45deg);
+}
+.chev-open {
+  transform: rotate(-135deg);
+}
+
+/* Small stagger for card lists */
+.stack > view {
+  margin-bottom: 24rpx;
+}
+.stack > view:last-child {
+  margin-bottom: 0;
+}

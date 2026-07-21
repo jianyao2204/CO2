@@ -1,0 +1,202 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+.back {
+  font-size: 28rpx;
+  color: var(--muted);
+}
+.refresh {
+  font-size: 26rpx;
+  color: var(--primary);
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+}
+.refresh:active {
+  background: var(--accent);
+}
+.spinning {
+  opacity: 0.6;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+.meta-line {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: var(--muted);
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+}
+.dotsep {
+  color: var(--border);
+}
+
+/* Abnormal banner */
+.banner {
+  margin-top: 24rpx;
+  border-left: 6rpx solid var(--alarm);
+  background: var(--alarm-bg);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+}
+.banner-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--alarm);
+}
+.banner-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: var(--fg);
+}
+
+/* Floor */
+.stack {
+  margin-top: 24rpx;
+}
+.floor {
+  overflow: hidden;
+}
+.floor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 28rpx;
+}
+.floor-head:active {
+  background: var(--accent);
+}
+.floor-head-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.floor-body {
+  border-top: 2rpx solid var(--border);
+  padding: 20rpx 20rpx;
+}
+
+/* Area */
+.area {
+  border: 2rpx solid var(--border);
+  border-radius: 16rpx;
+  background: var(--bg);
+  margin-bottom: 16rpx;
+}
+.area:last-child {
+  margin-bottom: 0;
+}
+.area-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+}
+.area-head-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.area-name {
+  font-size: 27rpx;
+  font-weight: 500;
+  color: var(--fg);
+}
+.dot-sm {
+  width: 12rpx;
+  height: 12rpx;
+}
+.area-body {
+  padding: 0 20rpx 20rpx;
+}
+
+/* Sensor */
+.sensor {
+  background: var(--card);
+  border: 2rpx solid var(--border);
+  border-radius: 14rpx;
+  padding: 22rpx;
+  margin-top: 16rpx;
+}
+.sensor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.sensor-name {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+  font-size: 27rpx;
+  font-weight: 500;
+}
+.sensor-time {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: var(--muted);
+}
+.metrics {
+  display: flex;
+  margin-top: 20rpx;
+}
+.metric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+.metric-num {
+  font-size: 40rpx;
+  font-weight: 600;
+}
+.metric-label {
+  font-size: 22rpx;
+  color: var(--muted);
+}
+.more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  margin-top: 14rpx;
+  padding: 8rpx 0;
+  font-size: 22rpx;
+  color: var(--muted);
+}
+.chev-sm {
+  width: 12rpx;
+  height: 12rpx;
+  border-right-width: 3rpx;
+  border-bottom-width: 3rpx;
+}
+.metrics-extra {
+  border-top: 2rpx solid var(--border);
+  padding-top: 16rpx;
+}
+.sensor-badge {
+  margin-top: 16rpx;
+}
+.warn-glyph {
+  color: var(--alarm);
+  font-size: 26rpx;
+}
+.mini-empty {
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--muted);
+  padding: 16rpx 0;
+}

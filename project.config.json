@@ -1,0 +1,17 @@
+{
+  "appid": "",
+  "projectname": "CO2 Environmental Monitor",
+  "description": "CO2 / indoor air quality monitoring gadget for field operations",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "",
+  "srcMiniprogramRoot": "",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "bigPackageSizeSupport": true
+  },
+  "condition": {}
+}

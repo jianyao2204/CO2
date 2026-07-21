@@ -1,0 +1,9 @@
+# Feishu / Lark devtool
+.DS_Store
+node_modules/
+dist/
+miniprogram_npm/
+
+# logs & build info
+logs/
+*.tsbuildinfo

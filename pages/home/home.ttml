@@ -1,0 +1,99 @@
+<view class="page">
+
+  <!-- Header -->
+  <view class="head">
+    <view>
+      <view class="title">Environment</view>
+      <view class="subtitle">Real-time air quality across your sites</view>
+    </view>
+    <view class="gear" bindtap="openAdmin">Manage</view>
+  </view>
+
+  <!-- Segmented tabs -->
+  <view class="seg">
+    <view
+      class="seg-item {{tab === 'buildings' ? 'seg-active' : ''}}"
+      data-tab="buildings"
+      bindtap="switchTab"
+    >Buildings</view>
+    <view
+      class="seg-item {{tab === 'alarms' ? 'seg-active' : ''}}"
+      data-tab="alarms"
+      bindtap="switchTab"
+    >
+      Alarms
+      <text tt:if="{{pendingTotal > 0}}" class="seg-count">{{pendingTotal}}</text>
+    </view>
+  </view>
+
+  <!-- Buildings tab -->
+  <view tt:if="{{tab === 'buildings'}}">
+    <view tt:if="{{buildingsLoading}}" class="state">Loading…</view>
+    <view tt:elif="{{buildingsError}}" class="card card-pad state state-error">{{buildingsError}}</view>
+    <view tt:elif="{{buildings.length === 0}}" class="state-box state">No authorized buildings</view>
+
+    <view tt:else class="stack">
+      <view
+        tt:for="{{buildings}}"
+        tt:key="id"
+        class="card card-pad row"
+        data-id="{{item.id}}"
+        bindtap="openBuilding"
+      >
+        <view class="row-main">
+          <view class="bold truncate">{{item.name}}</view>
+          <view class="subtitle truncate loc">{{item.location}}</view>
+        </view>
+        <view class="row-side">
+          <text class="badge {{item.statusBadge}}">{{item.statusLabel}}</text>
+          <text tt:if="{{item.alarmCount > 0}}" class="badge-solid">⚠ {{item.alarmCount}} Alarms</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Alarms tab -->
+  <view tt:if="{{tab === 'alarms'}}">
+    <view tt:if="{{pendingTotal > 0 && !alarmsLoading && !alarmsError}}" class="pending-head">
+      <text class="badge-solid">{{pendingTotal}} pending</text>
+    </view>
+
+    <view tt:if="{{alarmsLoading}}" class="state">Loading…</view>
+    <view tt:elif="{{alarmsError}}" class="card card-pad state state-error">{{alarmsError}}</view>
+    <view tt:elif="{{alarms.length === 0}}" class="state-box state">
+      <view>No pending alarms</view>
+      <view class="state-sub">Everything is running normally</view>
+    </view>
+
+    <view tt:else class="stack">
+      <view
+        tt:for="{{alarms}}"
+        tt:key="id"
+        class="card alarm-card"
+        data-id="{{item.id}}"
+        bindtap="openAlarm"
+      >
+        <view class="alarm-bar" style="background: {{item.sevBar}}"></view>
+        <view class="alarm-body">
+          <view class="row-main">
+            <view class="alarm-title">
+              <text class="warn-glyph">⚠</text>
+              <text class="bold truncate">{{item.buildingName}}</text>
+            </view>
+            <view class="subtitle truncate">{{item.areaName}} · {{item.sensorName}}</view>
+            <view class="alarm-metric">
+              <text class="muted">{{item.metricLabel}}</text>
+              <text class="num bold metric-val">{{item.value}}{{item.unit}}</text>
+            </view>
+            <view class="alarm-time">{{item.timeText}}</view>
+          </view>
+          <view class="row-side">
+            <text class="badge {{item.sevBadge}}">{{item.sevLabel}}</text>
+            <view class="chev"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+</view>
