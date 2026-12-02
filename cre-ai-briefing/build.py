@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
-"""Build briefing.html: a self-contained (offline, emailable) HTML version of
-content.md with every logo embedded as base64.
+"""Build the briefing from briefing.md (the single source of text).
 
-Usage: python3 build.py   (needs Pillow)
+Outputs:
+  figures/fig-*.png       the eight graphics, rendered at 2x for Lark/Word
+  figures/wordmarks/*.png trimmed wordmark logos for the tools table
+  briefing.docx           import into Lark (Docs > New > Import > Word); [[placeholders]] highlighted
+  briefing.html           self-contained page (images embedded), for email or browser
+
+Usage: python3 build.py   (needs Pillow, python-docx, pandoc, node with playwright)
 """
 import base64
+import copy
 import io
 import pathlib
+import re
+import subprocess
 from datetime import date
 
 from PIL import Image, ImageChops
@@ -292,69 +300,6 @@ def g8_roadmap() -> str:
 
 
 # --------------------------------------------------------------------------
-# Tools table
-# --------------------------------------------------------------------------
-TABLE = [
-    ("kadence", "Kadence SpaceOps", "https://kadence.co/", "Planning",
-     "AI space planning built on real booking behaviour",
-     "Ask “how many desks does this team need?” and get a seating plan drafted in plain language"),
-    ("officespace", "OfficeSpace AI Canvas", "https://www.officespacesoftware.com/", "Planning",
-     "Workplace platform with a team of AI planning agents",
-     "Space Planning Agent builds stack plans from badge and booking data in minutes"),
-    ("vergesense", "VergeSense", "https://www.vergesense.com/", "Planning",
-     "Occupancy sensing plus predictive planning",
-     "Forecasts space needs from measured occupancy and feeds an existing IWMS"),
-    ("serraview", "Serraview by Eptura", "https://eptura.com/", "Planning",
-     "Enterprise IWMS with AI agents",
-     "Portfolio Insights Agent models consolidation scenarios from occupancy patterns"),
-    ("qbiq", "qbiq", "https://www.qbiq.ai/", "Workplace design",
-     "AI test fits with 3D tours and Revit files within 24 hours",
-     "A full test-fit package per floor, to benchmark against our designers on cost and time"),
-    ("laiout", "laiout", "https://www.laiout.co/", "Workplace design",
-     "AI floor-plan generator used across all JLL Design studios",
-     "Code-aware layout options in minutes, with capacity and cost per option"),
-    ("motif", "Motif", "https://motif.io/", "Workplace design",
-     "Browser-based BIM where AI agents build and check the model",
-     "AI-generated walls, schedules and code checks for interior fit-outs"),
-    ("forma", "Autodesk Forma", "https://www.autodesk.com/products/forma/overview", "Workplace design",
-     "Autodesk's early-stage design platform",
-     "Building Layout Explorer (experimental) generates floor-plan options"),
-    ("occupier", "Occupier", "https://www.occupier.com/", "TM",
-     "Lease administration, accounting and deal pipeline built for tenants",
-     "AI extraction of 120+ lease clauses, reviewed by people, plus critical-date alerts"),
-    ("visuallease", "Visual Lease", "https://visuallease.com/", "TM",
-     "Lease administration and accounting for corporate portfolios",
-     "AI lease abstraction and portfolio questions on top of our lease records"),
-    ("costar", "CoStar Real Estate Manager", "https://www.costar.com/products/real-estate-manager", "TM",
-     "Lease management and accounting with CoStar market data",
-     "Market comps alongside our own leases when preparing renewals"),
-    ("prophia", "Prophia", "https://www.prophia.com/", "TM",
-     "AI lease abstraction and lease data management",
-     "Fast abstraction of legacy leases; mainly landlord-focused, so check fit"),
-    ("procore", "Procore AI", "https://www.procore.com/ai", "PM",
-     "Construction platform with built-in AI agents",
-     "RFI drafting and spec review; new owner tools for capital planning"),
-    ("togal", "Togal.AI", "https://www.togal.ai/", "PM",
-     "AI quantity take-off from drawings",
-     "Independent check of contractor quantities in fit-out bids"),
-    ("trebellar", "Trebellar", "https://trebellar.com/", "Portfolio",
-     "AI decision platform for corporate occupiers",
-     "One data layer for leases, occupancy and cost, with AI scenario modelling"),
-]
-
-
-def tools_table() -> str:
-    rows = "".join(
-        f'<tr><td class="tlogo"><img src="{WORD[k]}" alt="{n} logo"></td>'
-        f'<td class="tname"><a href="{u}">{n}</a></td><td><span class="pill ws">{w}</span></td>'
-        f'<td>{what}</td><td>{fn}</td></tr>'
-        for k, n, u, w, what, fn in TABLE)
-    return f'''<table class="tools-tbl">
-<thead><tr><th>Logo</th><th>Tool</th><th>Workstream</th><th>What it is</th><th>AI function worth exploring for us</th></tr></thead>
-<tbody>{rows}</tbody></table>'''
-
-
-# --------------------------------------------------------------------------
 # Page
 # --------------------------------------------------------------------------
 CSS = """
@@ -501,124 +446,137 @@ p{margin:0 0 12px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin:4px 0}
 """
 
 
-def link(text, url):
-    return f'<a href="{url}">{text}</a>'
+# --------------------------------------------------------------------------
+# Pipeline
+# --------------------------------------------------------------------------
+FIGURES = [
+    ("fig-01-overview", g1_overview), ("fig-02-timeline", g2_timeline),
+    ("fig-03-workflow", g3_workflow), ("fig-04-matrix", g4_matrix),
+    ("fig-05-stats", g5_stats), ("fig-06-spectrum", g7_spectrum),
+    ("fig-07-roadmap", g8_roadmap), ("fig-08-watch", g6_watch),
+]
+# Titles, subtitles and footnotes live in briefing.md as editable text,
+# so the PNGs carry only the graphic itself.
+EXPORT_CSS = "figcaption,.fig-foot{display:none}.fig{margin:0 0 40px}main{max-width:760px;padding:16px}"
+PLACEHOLDER = re.compile(r"\[\[[^\]]+\]\]")
+BUILD = HERE / ".build"
 
-
-def build() -> str:
-    body = f"""
-<p class="kicker">Internal briefing · for senior management</p>
-<h1>AI in Corporate Real Estate: What Matters for Our Team</h1>
-<p class="date">As of 2 December 2026</p>
-
-<h2>Executive summary</h2>
-<p>AI will not replace our team, but it will change how each of our four workstreams is done.</p>
-<ul>
-<li><strong>What's changing:</strong> vendors, AI labs and new design tools are reshaping how real estate work is done.</li>
-<li><strong>Where we stand:</strong> Planning and Workplace design are ready now; TM is maturing; PM lags.</li>
-<li><strong>What we ask:</strong> fund two pilots in 2027 and name an owner for our internal AI tools.</li>
-</ul>
-<p class="decision">The decision needed now is <strong>Gate 1</strong> on the roadmap: a budget and an owner.</p>
-{g1_overview()}
-<p>Readiness is uneven: we can act on seat allocation and design now, while fit-out tools are still built for contractors rather than owners.</p>
-
-<h2>Why this matters now</h2>
-<p>In 2026, investors, AI labs and our own service providers started treating AI as a structural shift for real estate, not a feature.</p>
-{g2_timeline()}
-<p class="sources">Sources: {link("brokerage sell-off", "https://www.globest.com/amp/2026/02/18/ai-jitters-slam-cre-brokerage-stocks/")},
-{link("AI lab ventures", "https://www.bisnow.com/news/national/proptech/real-estate-giants-deals-openai-anthropic-enterprise-ai-partnerships-herald-end-plug-and-play-proptech-134751")},
-{link("Motif", "https://aecmag.com/bim/inside-motif-the-agent-native-bim-platform/")},
-{link("CBRE forecast", "https://www.cbre.com/press-releases/cbre-analysis-ais-growth-net-positive-us-office-market")},
-{link("Trebellar", "https://commercialobserver.com/2026/10/trebellar-series-a/")}.</p>
-<p>Our brokers, designers and project managers are automating too, so we should expect faster turnaround and lower fees, and negotiate for both.</p>
-
-<h2>AI across our four workstreams</h2>
-<p>Our four workstreams are TM (transaction management), PM (project management), Planning and Workplace design. The overview above shows AI maturity for each; Workplace design is where the way work gets done changes most.</p>
-{g3_workflow()}
-<p>Two more points for planning:</p>
-<ul>
-<li><strong>Planning</strong> tools allocate seats from real booking and badge data, not the org chart. We already collect that data.</li>
-<li><strong>PM</strong> tools such as {link("Procore AI", "https://www.procore.com/press/new-procore-ai-experience-embeds-datagrid-into-procore")} are built for contractors; no AI tool yet targets occupier fit-outs.</li>
-</ul>
-
-<h2>The more disruptive shifts</h2>
-<p>Five shifts go beyond adding AI features to existing software. Two need action now.</p>
-{g4_matrix()}
-<ol>
-<li><strong>Build our own tools.</strong> One 55-person real estate firm replaced Salesforce with a custom AI-built app for about $300 a month. JLL warns fully in-house AI projects succeed about a third of the time.</li>
-<li><strong>AI-generated design.</strong> {link("Motif", "https://aecmag.com/bim/inside-motif-the-agent-native-bim-platform/")} builds editable design models with AI agents, starting with office fit-outs, at $150 per user per month. It is not yet proven against Revit.</li>
-<li><strong>Occupier AI platforms.</strong> {link("Trebellar", "https://commercialobserver.com/2026/10/trebellar-series-a/")} turns leases, utilisation and costs into portfolio recommendations for Meta, Uber and Merck. It is still early-stage.</li>
-<li><strong>Shift in space demand.</strong> Planning seats by headcount and a fixed ratio will become less reliable (figures below).</li>
-<li><strong>AI lease negotiation.</strong> No credible product exists; brokers use AI for summaries and notes, not negotiation.</li>
-</ol>
-{g5_stats()}
-<p class="sources">Sources: {link("CBRE Americas survey", "https://www.cbre.com/press-releases/office-attendance-expectations-rise-faster-than-workplace-investment")},
-{link("CBRE Asia Pacific survey", "https://www.cbre.com/insights/reports/2026-asia-pacific-office-occupier-survey")}.</p>
-<p>For seat allocation, this means planning from how space is used, not from static headcount.</p>
-
-<h2>Tools worth exploring</h2>
-<p>Fifteen tools merit a closer look; the Planning and Workplace design tools map directly to our two proposed pilots.</p>
-{tools_table()}
-
-<h2>What to watch in 2027</h2>
-<p>Next year, AI moves from stand-alone helpers into the systems we already use. The highlighted items bear directly on our two pilots.</p>
-{g6_watch()}
-<p>Each item comes from a vendor roadmap or market research cited in this doc; dates are not yet confirmed by the vendors.</p>
-
-<h2>Our options: buy, boost or build</h2>
-<p>No single platform covers all four workstreams, so the approach should differ for each.</p>
-{g7_spectrum()}
-<p>Whatever we build, someone must secure and maintain, so ownership has to be assigned explicitly.</p>
-
-<h2>Recommendations</h2>
-<p>We recommend five actions for 2027, with the two pilots as the decision for management now.</p>
-<ol>
-<li><strong>Pilot AI test fits (Workplace design)</strong> on two live projects: qbiq, laiout or Motif.</li>
-<li><strong>Pilot AI seat planning (Planning)</strong> in one office: Kadence SpaceOps or OfficeSpace.</li>
-<li><strong>Formalise internal AI tools:</strong> an owner, security rules, maintenance time.</li>
-<li><strong>Press our TM vendor</strong> for its AI roadmap; keep the system.</li>
-<li><strong>Renegotiate with providers</strong> as AI cuts their turnaround and cost.</li>
-</ol>
-{g8_roadmap()}
-<p>The roadmap hinges on Gate 1: without funding and an owner in Q1, neither pilot can report results before year-end.</p>
-<p>Open questions for management:</p>
-<ul>
-<li>Which budget line should fund the pilots and internal builds?</li>
-<li>Do we have the data-sharing approvals to connect occupancy data to an external AI tool?</li>
-<li>Are these overseas tools available and supported in our region? This review did not cover Asia Pacific or China-based alternatives.</li>
-</ul>
-
-<h2>Evidence and sources</h2>
-<p>Funding rounds, launch dates and survey results come from trade press and the firms' own publications and are reliable. Performance figures, such as time or cost savings, are mostly vendor-reported and untested by us. All tools reviewed are North American, European or Israeli; regional availability is unverified.</p>
-<ul class="sources">
-<li>{link("Bisnow: Blackstone, Brookfield bet on custom AI", "https://www.bisnow.com/news/national/proptech/real-estate-giants-deals-openai-anthropic-enterprise-ai-partnerships-herald-end-plug-and-play-proptech-134751")}</li>
-<li>{link("GlobeSt: AI jitters slam CRE brokerage stocks", "https://www.globest.com/amp/2026/02/18/ai-jitters-slam-cre-brokerage-stocks/")}</li>
-<li>{link("CBRE: AI's impact on office demand", "https://www.cbre.com/insights/reports/ais-impact-on-office-demand")}</li>
-<li>{link("CBRE: 2026 Americas office occupier sentiment survey", "https://www.cbre.com/press-releases/office-attendance-expectations-rise-faster-than-workplace-investment")}</li>
-<li>{link("CBRE: 2026 Asia Pacific office occupier survey", "https://www.cbre.com/insights/reports/2026-asia-pacific-office-occupier-survey")}</li>
-<li>{link("JLL: Where AI is changing jobs", "https://www.jll.com/en-ca/insights/artificial-intelligence-and-its-implications-for-real-estate")}</li>
-<li>{link("JLL: Surviving the SaaSpocalypse", "https://www.jll.com/en-us/guides/surviving-the-saaspocalypse")}</li>
-<li>{link("AEC Magazine: Inside Motif", "https://aecmag.com/bim/inside-motif-the-agent-native-bim-platform/")}</li>
-<li>{link("Develop3D: Autodesk shows its AI hand", "https://develop3d.com/cad/autodesk-shows-its-ai-hand/")}</li>
-<li>{link("Commercial Observer: Trebellar Series A", "https://commercialobserver.com/2026/10/trebellar-series-a/")}</li>
-<li>{link("Procore: new AI experience", "https://www.procore.com/press/new-procore-ai-experience-embeds-datagrid-into-procore")}</li>
-<li>{link("Kadence SpaceOps", "https://kadence.co/?p=39136")}</li>
-<li>{link("OfficeSpace AI Canvas", "https://www.officespacesoftware.com/news/officespace-advances-ai-canvas/")}</li>
-<li>{link("qbiq vs TestFit", "https://www.qbiq.ai/blog/qbiq-vs-testfit-which-ai-space-planning-tool-is-right-for-you")}</li>
-<li>{link("Dezeen: laiout and JLL Design", "https://dezeen.com/2026/09/03/laiout-ai-floor-plan-generator-jll-design")}</li>
-<li>{link("Construction Executive: Augmenta school project", "https://constructionexec.com/article/augmenta-designs-entire-elementary-school-electrical-system-with-ai/")}</li>
-<li>{link("Fortune via Crypto Briefing: small firms replace Salesforce", "https://cryptobriefing.com/small-firms-replace-salesforce-hubspot-claude-code-ai/")}</li>
-</ul>
+DOC_CSS = """
+body{margin:0;color:#1b1f24;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif}
+main{max-width:780px;margin:0 auto;padding:48px 28px 64px}
+h1.title{font-size:30px;line-height:1.2;border-top:0;padding-top:0;margin-top:0}
+h1{font-size:21px;margin:40px 0 10px;padding-top:14px;border-top:1px solid #cfd5dc}
+a{color:#1f5fd6;text-decoration:none}
+blockquote{margin:16px 0;border:1.25px solid #1f5fd6;background:#ecf2fd;border-radius:8px;padding:12px 16px}
+blockquote p{margin:0}
+img{max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0 18px}
+th,td{border:1px solid #cfd5dc;padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#f5f7f9;font-weight:600}
+td img{max-height:26px;max-width:96px;vertical-align:middle}
+mark{background:#fff1a8;padding:0 2px;border-radius:3px}
+@page{size:A4;margin:14mm 13mm}
+@media print{main{max-width:none;padding:0}tr,img{break-inside:avoid}h1{break-after:avoid}}
 """
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI in Corporate Real Estate: What Matters for Our Team</title>
-<style>{CSS}</style></head>
-<body><main>{body}</main></body></html>"""
+
+
+def render_figures() -> None:
+    out = HERE / "figures"
+    (out / "wordmarks").mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(exist_ok=True)
+    for key, uri in WORD.items():
+        (out / "wordmarks" / f"{key}.png").write_bytes(base64.b64decode(uri.split(",", 1)[1]))
+    figs = "".join(f'<div class="exp" data-name="{n}">{fn()}</div>' for n, fn in FIGURES)
+    page = BUILD / "figures.html"
+    page.write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}{EXPORT_CSS}</style>'
+                    f'</head><body><main>{figs}</main></body></html>', encoding="utf-8")
+    subprocess.run(["node", str(HERE / "render_figures.js"), str(page), str(out)], check=True)
+
+
+def build_docx() -> pathlib.Path:
+    from docx import Document
+    from docx.enum.text import WD_COLOR_INDEX
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.text.run import Run
+
+    out = HERE / "briefing.docx"
+    subprocess.run(["pandoc", "briefing.md", "-o", out.name, "--resource-path=."], cwd=HERE, check=True)
+    doc = Document(out)
+
+    def paragraphs():
+        yield from doc.paragraphs
+        for t in doc.tables:
+            for row in t.rows:
+                for cell in row.cells:
+                    yield from cell.paragraphs
+
+    # highlight every [[placeholder]] (and only it) so the internal check can find them in Lark
+    for p in paragraphs():
+        text = "".join(r.text for r in p.runs)
+        matches = [(m.start(), m.end()) for m in PLACEHOLDER.finditer(text)]
+        if not matches:
+            continue
+        pos = 0
+        for r in list(p.runs):
+            a, b = pos, pos + len(r.text)
+            pos = b
+            cuts = sorted({c for s, e in matches for c in (s, e) if a < c < b} | {a, b})
+            pieces = []
+            for s, e in zip(cuts, cuts[1:]):
+                el = copy.deepcopy(r._r) if pieces else r._r
+                pieces.append((s, e, el))
+            full = r.text
+            for s, e, el in pieces:
+                run = Run(el, p)
+                run.text = full[s - a:e - a]
+                if any(ms <= s and e <= me for ms, me in matches):
+                    run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+            prev = r._r
+            for _, _, el in pieces[1:]:
+                prev.addnext(el)
+                prev = el
+
+    # visible table borders and a bold header row (pandoc's default table has none)
+    for t in doc.tables:
+        borders = OxmlElement("w:tblBorders")
+        for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+            el = OxmlElement(f"w:{edge}")
+            el.set(qn("w:val"), "single")
+            el.set(qn("w:sz"), "6")
+            el.set(qn("w:color"), "CFD5DC")
+            borders.append(el)
+        t._tbl.tblPr.append(borders)
+        for cell in t.rows[0].cells:
+            for p in cell.paragraphs:
+                for r in p.runs:
+                    r.font.bold = True
+    doc.save(out)
+    return out
+
+
+def build_html() -> pathlib.Path:
+    out = HERE / "briefing.html"
+    css = BUILD / "doc.css"
+    css.write_text(DOC_CSS, encoding="utf-8")
+    html = subprocess.run(
+        ["pandoc", "briefing.md", "-t", "html5", "--standalone", "--embed-resources",
+         "--css", str(css), "--resource-path=.", "--metadata", "lang=en"],
+        cwd=HERE, check=True, capture_output=True, text=True).stdout
+    html = html.replace("<body>", "<body><main>").replace("</body>", "</main></body>")
+    # mark placeholders in text only (never inside tags or data URIs)
+    parts = re.split(r"(<[^>]+>)", html)
+    html = "".join(p if p.startswith("<") else PLACEHOLDER.sub(lambda m: f"<mark>{m.group(0)}</mark>", p)
+                   for p in parts)
+    out.write_text(html, encoding="utf-8")
+    return out
 
 
 if __name__ == "__main__":
-    out = HERE / "briefing.html"
-    out.write_text(build(), encoding="utf-8")
-    print(f"wrote {out} ({out.stat().st_size / 1024:.0f} KB)")
+    render_figures()
+    for f in (build_docx(), build_html()):
+        print(f"wrote {f.name} ({f.stat().st_size / 1024:.0f} KB)")
+    left = sorted(set(PLACEHOLDER.findall((HERE / "briefing.md").read_text(encoding="utf-8"))))
+    print(f"{len(left)} placeholders still open in briefing.md")
+
+
