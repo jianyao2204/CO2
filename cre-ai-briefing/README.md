@@ -18,5 +18,6 @@ Logos added beyond the handoff pack, taken from each vendor's own website (Dec 2
 | Trebellar | trebellar.com symbol | trebellar.com header wordmark |
 | Serraview | Eptura icon (eptura.com); Serraview has no separate mark | supplied |
 | Procore | procore.com apple-touch icon | supplied |
+| CBRE | white-on-green square made from the wordmark (CBRE has no separate symbol) | Wikimedia Commons `CBRE_Group.svg` (public domain); cbre.com blocks automated downloads |
 
-Event rows in the 2026 timeline with no single product (brokerage sell-off, AI labs, data vendors, CBRE) keep neutral two-letter badges.
+Event rows in the 2026 timeline with no single product (brokerage sell-off, AI labs, data vendors) keep neutral two-letter badges.

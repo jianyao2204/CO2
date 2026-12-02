@@ -69,6 +69,7 @@ TOOLS = {
     "procore": ("Procore AI", "procore", "procore.png"),
     "togal": ("Togal.AI", "togal", "togal.png"),
     "trebellar": ("Trebellar", "trebellar", "trebellar.png"),
+    "cbre": ("CBRE", "cbre", "cbre.png"),
 }
 ICON = {k: _icon(v[1]) for k, v in TOOLS.items()}
 WORD = {k: _wordmark(v[2]) for k, v in TOOLS.items()}
@@ -139,7 +140,7 @@ def g2_timeline() -> str:
          [date(2026, 6, 16), date(2026, 10, 12)], "16 Jun – 12 Oct", False),
         (logo("motif"), "Motif launches AI-native design", "AI agents build editable design models",
          [date(2026, 9, 8)], "8 Sep", False),
-        (badge("CB"), "CBRE: AI a net positive for office", "Demand shifts in kind, not in size",
+        (logo("cbre"), "CBRE: AI a net positive for office", "Demand shifts in kind, not in size",
          [date(2026, 9, 9)], "9 Sep", False),
         (logo("trebellar"), "Trebellar raises $18M", "AI built for occupier teams like ours",
          [date(2026, 9, 24)], "24 Sep", True),
