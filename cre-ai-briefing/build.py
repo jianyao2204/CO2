@@ -45,6 +45,26 @@ def _icon(name: str) -> str:
     return _b64png(im)
 
 
+def _trimmed(file: str) -> Image.Image:
+    """Full wordmark with surrounding white space removed."""
+    im = _flatten(WORDS / file)
+    diff = ImageChops.difference(im, Image.new("RGB", im.size, (255, 255, 255)))
+    box = diff.convert("L").point(lambda v: 255 if v > 18 else 0).getbbox()
+    return im.crop(box) if box else im
+
+
+def _logo_tile(file: str, size=(600, 200), pad=24, area=46000) -> Image.Image:
+    """The full wordmark centred on a fixed 3:1 white tile, so every logo shows
+    whole at the same width in a table and wide and square logos look balanced."""
+    im = _trimmed(file)
+    w, h = im.size
+    scale = min((size[0] - 2 * pad) / w, (size[1] - 2 * pad) / h, (area / (w * h)) ** 0.5)
+    im = im.resize((max(1, round(w * scale)), max(1, round(h * scale))), Image.LANCZOS)
+    tile = Image.new("RGB", size, (255, 255, 255))
+    tile.paste(im, ((size[0] - im.width) // 2, (size[1] - im.height) // 2))
+    return tile
+
+
 def _wordmark(file: str) -> str:
     im = _flatten(WORDS / file)
     # trim surrounding white space so all wordmarks sit at the same visual size
@@ -497,7 +517,7 @@ img{max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0 18px}
 th,td{border:1px solid #cfd5dc;padding:7px 9px;vertical-align:top;text-align:left}
 th{background:#f5f7f9;font-weight:600}
-td img{max-height:26px;max-width:96px;vertical-align:middle}
+td img{width:120px;height:auto;display:block}
 mark{background:#fff1a8;padding:0 2px;border-radius:3px}
 @page{size:A4;margin:14mm 13mm}
 @media print{main{max-width:none;padding:0}tr,img{break-inside:avoid}h1{break-after:avoid}}
@@ -508,8 +528,8 @@ def render_figures() -> None:
     out = HERE / "figures"
     (out / "wordmarks").mkdir(parents=True, exist_ok=True)
     BUILD.mkdir(exist_ok=True)
-    for key, uri in WORD.items():
-        (out / "wordmarks" / f"{key}.png").write_bytes(base64.b64decode(uri.split(",", 1)[1]))
+    for key, (_, _, file) in TOOLS.items():
+        _logo_tile(file).save(out / "wordmarks" / f"{key}.png", optimize=True)
     figs = "".join(f'<div class="exp" data-name="{n}">{fn()}</div>' for n, fn in FIGURES)
     page = BUILD / "figures.html"
     page.write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}{EXPORT_CSS}</style>'
@@ -522,6 +542,7 @@ def build_docx() -> pathlib.Path:
     from docx.enum.text import WD_COLOR_INDEX
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
+    from docx.shared import Pt
     from docx.text.run import Run
 
     out = HERE / "briefing.docx"
@@ -575,6 +596,9 @@ def build_docx() -> pathlib.Path:
             for p in cell.paragraphs:
                 for r in p.runs:
                     r.font.bold = True
+        # slightly smaller table text (links included) so narrow columns don't split words
+        for el in t._tbl.iter(qn("w:r")):
+            Run(el, None).font.size = Pt(9.5)
     doc.save(out)
     return out
 
