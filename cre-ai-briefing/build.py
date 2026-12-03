@@ -107,10 +107,10 @@ def fig(title: str, subtitle: str, body: str, foot: str = "") -> str:
 
 def g1_overview() -> str:
     cards = [
-        ("Planning", "high", "High", ["kadence", "officespace", "serraview", "vergesense"], "Boost"),
-        ("Workplace design", "high", "High", ["qbiq", "laiout", "forma"], "Pilot, then decide"),
+        ("Planning", "high", "High", ["kadence", "officespace", "serraview", "vergesense"], "Learn, then build in"),
+        ("Workplace design", "high", "High", ["qbiq", "laiout", "forma"], "Trial outside tools"),
         ("TM <span class='muted'>(transactions)</span>", "med", "Medium",
-         ["occupier", "visuallease", "costar", "prophia"], "Buy"),
+         ["occupier", "visuallease", "costar", "prophia"], "Learn, then build in"),
         ("PM <span class='muted'>(projects)</span>", "low", "Low", ["procore", "togal"], "Build lightly"),
     ]
     out = []
@@ -119,8 +119,9 @@ def g1_overview() -> str:
         out.append(f'''<div class="card ov">
   <p class="h15">{name}</p>
   <span class="pill {lvl}">{lbl} maturity</span>
+  <p class="lbl">Tools peers use</p>
   <ul class="tools">{lis}</ul>
-  <div class="ov-foot"><p class="lbl">Approach</p><p class="h13">{appr}</p></div>
+  <div class="ov-foot"><p class="lbl">Our approach</p><p class="h13">{appr}</p></div>
 </div>''')
     return fig("Planning and workplace design are ready for AI; PM lags",
                "Our four workstreams by AI maturity, with representative tools and our approach",
@@ -203,7 +204,7 @@ def g4_matrix() -> str:
     dots = [
         (1, "Build our own tools", "Low cost, fits our processes", 4, 14, True),
         (2, "AI-generated design", "Motif, Autodesk Neural CAD", 4, 34, True),
-        (3, "Occupier AI platforms", "For example, Trebellar", 38, 30, False),
+        (3, "Occupier AI platforms", "Trebellar: a model for our data", 38, 30, False),
         (4, "Shift in space demand", "Headcount ratios weaken", 70, 9, False),
         (5, "AI lease negotiation", "No credible product yet", 64, 74, False),
     ]
@@ -266,37 +267,50 @@ def g6_watch() -> str:
                "Risk to watch: Gartner expects over 40% of agentic AI projects to be cancelled by end-2027")
 
 
-def g7_spectrum() -> str:
-    cards = [("Buy", "TM (transactions)", "Vendor runs it", "Standard, regulated", False),
-             ("Boost", "Planning", "Tool plus our data", "Our rules on top", False),
-             ("Pilot, then decide", "Workplace design", "Test before buying", "Fast-becoming standard", False),
-             ("Build lightly", "PM workflows", "We own and maintain", "Unique to our work", True)]
-    out = "".join(f'<div class="card sp{" acc" if a else ""}"><p class="h15">{h}</p>'
-                  f'<span class="pill ws">{w}</span><p class="s13">{l1}</p><p class="s13">{l2}</p></div>'
-                  for h, w, l1, l2, a in cards)
-    body = f'''<div class="row4">{out}</div>
-<div class="dbl"><span class="s11">Vendor carries more risk</span><span class="dbl-line" aria-hidden="true"><svg class="ah l" viewBox="0 0 8 10"><path d="M7 1 2 5l5 4"/></svg><span class="ln"></span><svg class="ah r" viewBox="0 0 8 10"><path d="M1 1l5 4-5 4"/></svg></span><span class="s11">We carry more risk</span></div>'''
-    return fig("The further right, the more of the risk we own",
-               "Recommended approach per workstream, from buy to build", body,
-               f'Watch, not yet act: occupier AI platforms such as {logo("trebellar", "lg sm")} Trebellar for portfolio decisions')
+def g7_approach() -> str:
+    cards = [
+        ("TM", "Learn, then build in", ["Lease data stays in our system", "Add AI abstraction and alerts"],
+         ["occupier", "visuallease", "costar", "prophia"], False),
+        ("Planning", "Learn, then build in", ["Booking and badge data stay in", "Plan seats from real use"],
+         ["kadence", "officespace", "serraview", "vergesense"], False),
+        ("PM", "Build lightly", ["Our tools, our rules", "Owner-side quantity checks"],
+         ["procore", "togal"], False),
+        ("Workplace design", "Trial outside tools", ["Bounded trial on live projects", "Only plans and brief shared"],
+         ["qbiq", "laiout", "motif"], True),
+    ]
+
+    def card(name, route, lines, tools, acc):
+        ls = "".join(f'<p class="s13">{l}</p>' for l in lines)
+        lg = "".join(logo(t) for t in tools)
+        what = "Trial candidates" if acc else "Learn from"
+        return (f'<div class="card sp{" acc" if acc else ""}"><p class="h15">{name}</p>'
+                f'<span class="pill ws">{route}</span>{ls}'
+                f'<p class="lbl sp-lbl">{what}</p><div class="logo-row">{lg}</div></div>')
+
+    inside = "".join(card(*c) for c in cards[:3])
+    return f'''<figure class="fig"><div class="ap">
+  <div class="ap-grp"><p class="ap-h">Inside our ecosystem: our data and workflows stay with us</p><span class="brk"></span>
+    <div class="ap-row3">{inside}</div></div>
+  <div class="ap-grp"><p class="ap-h acc">Outside tools, bounded trial</p><span class="brk acc"></span>{card(*cards[3])}</div>
+</div></figure>'''
 
 
 def g8_roadmap() -> str:
-    pilots = "".join(logo(k) for k in ["qbiq", "laiout", "motif", "kadence", "officespace"])
+    trial = "".join(logo(k) for k in ["qbiq", "laiout", "motif"])
     body = f'''<div class="rm">
-  <div class="card ph acc"><p class="lbl">Q1 2027</p><p class="h15">Decide and set up</p>
-    <ul class="dots"><li>Approve budget and owner</li><li>Confirm data approvals</li></ul></div>
-  <div class="gate"><span class="gdia"></span><p class="h13">Gate 1</p><p class="s11">Funding approved</p></div>
-  <div class="card ph"><p class="lbl">Q2–Q3 2027</p><p class="h15">Run two pilots</p>
-    <ul class="dots"><li>Test fit on two projects</li><li>Seat plan in one office</li></ul>
-    <div class="logo-row">{pilots}</div></div>
-  <div class="gate"><span class="gdia"></span><p class="h13">Gate 2</p><p class="s11">Pilot results in</p></div>
-  <div class="card ph"><p class="lbl">Q4 2027</p><p class="h15">Review and scale</p>
-    <ul class="dots"><li>Compare cost and speed</li><li>Scale, switch or stop</li></ul></div>
+  <div class="card ph acc"><p class="lbl">Q1 2027</p><p class="h15">Study</p>
+    <ul class="dots"><li>Talk to peers about the tools they use</li><li>Review our systems against the capability map</li></ul></div>
+  <div class="gate"><span class="gdia"></span><p class="h13">Checkpoint</p><p class="s11">Gaps agreed</p></div>
+  <div class="card ph"><p class="lbl">Q2–Q3 2027</p><p class="h15">Specify and trial</p>
+    <ul class="dots"><li>Prioritise capabilities for TM and Planning</li><li>Trial AI test fits on live projects</li></ul>
+    <div class="logo-row">{trial}</div></div>
+  <div class="gate"><span class="gdia"></span><p class="h13">Checkpoint</p><p class="s11">Trial results in</p></div>
+  <div class="card ph"><p class="lbl">Q3–Q4 2027</p><p class="h15">Build and integrate</p>
+    <ul class="dots"><li>First AI capability in our TM system</li><li>First AI capability in our planning system</li></ul></div>
 </div>
-<div class="card band"><p class="lbl">Throughout 2027</p><p class="s13">Formalise internal AI builds · push lease vendor on AI roadmap · renegotiate provider fees</p></div>'''
-    return fig("One decision now unlocks two pilots in 2027",
-               "Proposed roadmap; quarters are indicative, pending management approval", body)
+<div class="card band"><p class="lbl">Throughout 2027</p><p class="s13">Track peers and vendors · formalise internal AI tools · use providers' falling costs in fee talks</p></div>'''
+    return fig("A 2027 path from studying peers to building into our own systems",
+               "Indicative plan; for information", body)
 
 
 # --------------------------------------------------------------------------
@@ -406,8 +420,18 @@ p{margin:0 0 12px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin:4px 0}
 .dbl-line{display:flex;align-items:center}
 .dbl-line .ln{flex:1;border-top:1.25px solid #8a939c;margin:0 -6px}
 .ah{width:8px;height:10px;fill:none;stroke:#8a939c;stroke-width:1.25}
+.ap{display:grid;grid-template-columns:3fr 1fr;gap:12px;align-items:stretch}
+.ap-grp{display:flex;flex-direction:column}
+.ap-h{font-size:11.5px;font-weight:600;color:var(--mut);margin:0 0 4px;text-align:center}
+.ap-h.acc{color:var(--acc)}
+.brk{display:block;height:7px;border:1.25px solid #8a939c;border-bottom:0;border-radius:3px 3px 0 0;margin-bottom:8px}
+.brk.acc{border-color:var(--acc)}
+.ap-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
+.ap .sp{display:flex;flex-direction:column;flex:1}
+.sp-lbl{margin-top:auto;padding-top:10px}
+.sp .logo-row{margin-top:4px}
 /* g8 */
-.rm{display:grid;grid-template-columns:1fr 74px 1fr 74px 1fr;align-items:stretch}
+.rm{display:grid;grid-template-columns:1fr 88px 1fr 88px 1fr;align-items:stretch}
 .ph .h15{margin-bottom:6px}
 .dots{margin:0;padding-left:16px;font-size:13px}.dots li{margin:2px 0}
 .gate{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
@@ -451,8 +475,8 @@ p{margin:0 0 12px}ul,ol{margin:0 0 14px;padding-left:22px}li{margin:4px 0}
 # --------------------------------------------------------------------------
 FIGURES = [
     ("fig-01-overview", g1_overview), ("fig-02-timeline", g2_timeline),
-    ("fig-03-workflow", g3_workflow), ("fig-04-matrix", g4_matrix),
-    ("fig-05-stats", g5_stats), ("fig-06-spectrum", g7_spectrum),
+    ("fig-03-approach", g7_approach), ("fig-04-workflow", g3_workflow),
+    ("fig-05-matrix", g4_matrix), ("fig-06-stats", g5_stats),
     ("fig-07-roadmap", g8_roadmap), ("fig-08-watch", g6_watch),
 ]
 # Titles, subtitles and footnotes live in briefing.md as editable text,
